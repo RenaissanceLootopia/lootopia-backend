@@ -29,8 +29,11 @@ Règles qui valent pour toute la story :
 ## 2. Préparer la branche
 
 1. Vérifie qu'il n'y a pas de modifications en cours non commitées. S'il y en a, demande quoi en faire, ne les écrase pas.
-2. Pars d'un `main` à jour : `git checkout main && git pull`.
-3. Crée la branche `LOOT-xxx-description-courte` (minuscules, mots séparés par des tirets simples, sans accents). Exemple : `LOOT-332-inscription`.
+2. Le dépôt suit git flow : `main` ne reçoit que des livraisons, tout le travail part de `develop`. Pars d'un `develop` à jour : `git checkout develop && git pull`.
+3. Crée la branche selon le type de ticket :
+   - story ou tâche : `feature/LOOT-xxx/description-courte`, par exemple `feature/LOOT-332/inscription` ;
+   - bug : `fix/LOOT-xxx/description-courte`, par exemple `fix/LOOT-340/token-expire`.
+   La description est en minuscules, mots séparés par des tirets simples, sans accents.
 4. Passe le ticket Jira au statut "En cours" (cherche la transition avec getTransitionsForJiraIssue) et assigne-le au développeur s'il ne l'est pas.
 
 ## 3. Coder
@@ -68,7 +71,7 @@ Règles qui valent pour toute la story :
 ## 6. Ouvrir la pull request
 
 1. Montre au développeur le titre et la description prévus, et attends son accord avant de pousser.
-2. Pousse la branche, puis crée la pull request vers `main` avec `gh pr create`.
+2. Pousse la branche, puis crée la pull request vers `develop` avec `gh pr create --base develop`. Jamais vers `main` : le passage de `develop` à `main` se fait lors d'une livraison.
 3. Titre : `LOOT-xxx Titre de la story`.
 4. Description courte et factuelle, sur ce modèle :
 

@@ -1,2 +1,63 @@
-# lootopia-backend
-backend lootopia
+# Lootopia, backend
+
+API du prototype Lootopia (chasse au trésor par étapes). Spring Boot 4, Java 21, PostgreSQL, Flyway.
+
+Les choix techniques sont expliqués dans [docs/adr](docs/adr/README.md).
+
+## Prérequis
+
+- Java 21 (Maven n'est pas nécessaire, le wrapper `./mvnw` le télécharge)
+- Docker, avec Docker Compose (pour la base locale et pour les tests)
+
+## Configuration
+
+Toute la configuration passe par des variables d'environnement. Pour travailler en local, il suffit de copier le modèle :
+
+```
+cp .env.example .env
+```
+
+Le fichier `.env` est lu à la fois par Docker Compose et par l'API. Il n'est jamais commité.
+
+| Variable | Rôle |
+|---|---|
+| DB_NAME, DB_USERNAME, DB_PASSWORD | Base PostgreSQL créée par Docker Compose |
+| DB_PORT | Port exposé par la base en local (5432 par défaut) |
+| DB_URL | URL JDBC utilisée par l'API |
+| FRONTEND_URL | URL du front autorisée par CORS, plusieurs valeurs possibles séparées par des virgules |
+
+## Lancer la base
+
+```
+docker compose up -d
+```
+
+Pour l'arrêter : `docker compose down` (ajouter `-v` pour effacer aussi les données).
+
+## Lancer l'API
+
+```
+./mvnw spring-boot:run
+```
+
+L'API écoute sur http://localhost:8080. Au démarrage, Flyway applique les migrations de `src/main/resources/db/migration`. Le schéma n'est jamais modifié par Hibernate : toute évolution passe par un nouveau fichier de migration (`V2__description.sql`, etc.), et on ne modifie jamais une migration déjà fusionnée.
+
+## Lancer les tests
+
+```
+./mvnw verify
+```
+
+Docker doit tourner : les tests d'intégration démarrent leur propre PostgreSQL avec Testcontainers, ils n'utilisent pas la base de Docker Compose.
+
+La même commande tourne dans la CI GitHub Actions sur chaque pull request vers `main`.
+
+## Format des erreurs
+
+Toutes les erreurs sont renvoyées en `application/problem+json` (RFC 9457), voir [ADR-003](docs/adr/0003-format-des-erreurs.md). Pour signaler une erreur métier depuis un service :
+
+```java
+throw new ApiException(ApiErrorType.CONFLICT, "Cet e-mail est déjà utilisé.");
+```
+
+Le message est renvoyé tel quel au client, il doit donc être en français et sans détail technique.

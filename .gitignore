@@ -1,0 +1,23 @@
+# Documents du projet (ne pas versionner)
+02-cahier-des-charges.md
+*.docx
+*.doc
+*.pdf
+
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+
+# Env
+.env
+
+# Claude Code (réglages personnels)
+.claude/settings.local.json

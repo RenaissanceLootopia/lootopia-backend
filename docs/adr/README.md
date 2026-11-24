@@ -10,5 +10,6 @@ Une décision ne se modifie pas après coup : si on change d'avis, on écrit un 
 | [ADR-002](0002-authentification-jetons.md) | Authentification par jetons | Accepté |
 | [ADR-003](0003-format-des-erreurs.md) | Format des erreurs de l'API | Accepté |
 | [ADR-004](0004-stack-frontend.md) | Stack frontend | Accepté |
+| [ADR-005](0005-ci-sans-blocage-de-fusion.md) | CI sans blocage de la fusion | Accepté |
 
 Modèle pour un nouvel ADR : copier un fichier existant et garder les sections Contexte, Décision, Conséquences.

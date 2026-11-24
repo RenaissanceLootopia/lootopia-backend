@@ -1,5 +1,8 @@
 on:
   pull-request:
+    branches:
+      - main
+    types: [opened]
   permissions: write
 
   jobs:

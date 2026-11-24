@@ -1,0 +1,14 @@
+# Décisions d'architecture (ADR)
+
+Chaque décision structurante du projet est notée ici, avec son contexte et ses conséquences, pour qu'on sache plus tard pourquoi les choses sont comme elles sont.
+
+Une décision ne se modifie pas après coup : si on change d'avis, on écrit un nouvel ADR qui remplace l'ancien, et on passe l'ancien au statut "Remplacé par ADR-xxx".
+
+| ADR | Titre | Statut |
+|---|---|---|
+| [ADR-001](0001-stack-backend.md) | Stack backend | Accepté |
+| [ADR-002](0002-authentification-jetons.md) | Authentification par jetons | Accepté |
+| [ADR-003](0003-format-des-erreurs.md) | Format des erreurs de l'API | Accepté |
+| [ADR-004](0004-stack-frontend.md) | Stack frontend | Accepté |
+
+Modèle pour un nouvel ADR : copier un fichier existant et garder les sections Contexte, Décision, Conséquences.

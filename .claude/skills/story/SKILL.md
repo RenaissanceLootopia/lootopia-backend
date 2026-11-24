@@ -1,0 +1,104 @@
+---
+name: story
+description: Réaliser une story Jira du projet Lootopia de bout en bout (lecture du ticket et de Confluence, branche, code, tests, commits au nom du développeur, pull request, mise à jour de Confluence et de Jira). À utiliser quand un développeur dit "/story LOOT-xxx", "on attaque LOOT-xxx" ou "je prends la story ...".
+argument-hint: LOOT-xxx
+---
+
+# Travailler sur une story Lootopia
+
+Tu aides un membre de l'équipe Lootopia à réaliser la story passée en argument (par exemple `LOOT-332`). Si aucune clé n'est donnée, demande-la avant toute chose.
+
+Infos utiles :
+- Jira : site `jasonngueguim.atlassian.net`, projet `LOOT` (cloudId `3c0de076-3f7f-415b-a26d-10e30590ddc5`).
+- Confluence : espace `LOOT` sur le même site.
+- Dépôts GitHub : `RenaissanceLootopia/lootopia-backend` et `RenaissanceLootopia/lootopia-frontend`. Le CLAUDE.md du dépôt courant donne la stack et les conventions.
+
+Règles qui valent pour toute la story :
+- Jamais de tiret cadratin (—) ni de tiret demi-cadratin (–), nulle part : code, commentaires, commits, pull request, Jira, Confluence. Utilise une virgule, deux-points, des parenthèses ou une nouvelle phrase.
+- Tout ce que l'équipe lit est en français, dans un langage simple et direct. Pas d'emojis, pas de gras partout, pas de formules du genre "Cette PR introduit une refonte robuste et complète".
+- Tu ne t'attribues jamais le travail : pas de ligne `Co-Authored-By: Claude`, pas de "Generated with Claude Code", ni dans les commits ni dans la pull request. Les commits sont faits au nom du développeur, avec sa configuration git.
+
+## 1. Comprendre la story
+
+1. Lis le ticket Jira (résumé, description, critères d'acceptation, epic parent, tickets liés). Note les références EF-xxx et RG-xx.
+2. Lis les pages Confluence utiles de l'espace LOOT : au minimum les conventions, les ADR liés au sujet, et les pages d'architecture concernées (modèle de données, routes de l'API). Cherche aussi les règles RG-xx citées dans la page du cahier des charges.
+3. Si Confluence n'est pas accessible, rabats-toi sur le CLAUDE.md, `docs/` dans le dépôt et le cahier des charges local s'il existe, et préviens le développeur.
+4. Vérifie que les stories dont celle-ci dépend sont faites. Si ce n'est pas le cas, dis-le avant de continuer.
+5. Résume au développeur en quelques lignes ce que tu as compris et comment tu comptes t'y prendre. Pose tes questions s'il reste une vraie ambiguïté, sinon avance.
+
+## 2. Préparer la branche
+
+1. Vérifie qu'il n'y a pas de modifications en cours non commitées. S'il y en a, demande quoi en faire, ne les écrase pas.
+2. Pars d'un `main` à jour : `git checkout main && git pull`.
+3. Crée la branche `LOOT-xxx-description-courte` (minuscules, mots séparés par des tirets simples, sans accents). Exemple : `LOOT-332-inscription`.
+4. Passe le ticket Jira au statut "En cours" (cherche la transition avec getTransitionsForJiraIssue) et assigne-le au développeur s'il ne l'est pas.
+
+## 3. Coder
+
+- Respecte les ADR et l'organisation existante du code. Si tu dois prendre une décision structurante qui n'est couverte par aucun ADR (nouvelle dépendance importante, changement de format d'API, nouveau composant d'architecture), arrête-toi et propose-la au développeur avant de l'appliquer.
+- Fais ce que demande la story, pas plus. Si tu repères autre chose à corriger, note-le pour la fin au lieu de l'élargir.
+- Noms dans le code en anglais (classes, méthodes, variables, tables). Commentaires, messages d'erreur et textes d'interface en français.
+
+### Documenter le code, juste ce qu'il faut
+
+- Un commentaire explique le pourquoi, pas le quoi. Si le code se lit tout seul, pas de commentaire.
+- Commente les règles métier en citant la règle : `// RG-11 : 5 réponses fausses en 60 s bloquent l'étape pendant 60 s`.
+- Commente les choix qui surprendraient un lecteur (contournement, contrainte d'un outil, cas limite).
+- Javadoc ou JSDoc seulement sur les méthodes publiques des services, quand le nom ne suffit pas. Une ou deux phrases, pas de paraphrase des paramètres.
+- Jamais de commentaire qui raconte l'historique ("ajouté pour la story X", "avant on faisait...") : c'est le rôle de git.
+
+## 4. Tester
+
+- Chaque critère d'acceptation de la story a au moins un test. Le nom ou un commentaire du test cite la règle vérifiée (RG-xx) quand il y en a une.
+- Backend : tests d'intégration sur les routes (codes HTTP, corps de réponse, refus 400/403/409/429), tests unitaires pour la logique pure. Pour les droits, teste toujours le cas "mauvais rôle" et "pas le propriétaire".
+- Frontend : tests des comportements visibles (messages d'erreur, redirections, états désactivés), pas des détails d'implémentation.
+- Lance toute la suite avant de commiter :
+  - backend : `./mvnw verify`
+  - frontend : lint, vérification des types, tests et build (voir les scripts du package.json)
+- Si quelque chose échoue, corrige. Ne désactive jamais un test pour faire passer la suite. Si un échec n'a rien à voir avec la story, dis-le au développeur.
+
+## 5. Commiter
+
+- Peu de commits : idéalement un seul par story, deux ou trois au maximum s'il y a des étapes vraiment distinctes (par exemple la migration, puis la fonctionnalité). Pas de commits "fix typo", "wip" : regroupe avant de pousser.
+- Message en français, au présent, qui commence par la clé : `LOOT-332 Inscription d'un utilisateur`. Si besoin, un corps de 2 à 4 lignes qui dit ce qui change et pourquoi.
+- Le commit est fait avec l'identité git du développeur. Vérifie que `git config user.name` et `git config user.email` sont renseignés, sinon demande-lui de les configurer. N'utilise pas `--author`, et n'ajoute aucune ligne Co-Authored-By.
+- Avant de commiter, vérifie qu'aucun tiret cadratin ou demi-cadratin ne s'est glissé dans les fichiers modifiés : `git diff --cached | grep -n "[—–]"` ne doit rien renvoyer.
+- Vérifie aussi qu'aucun secret ni fichier local (.env, settings.local.json, .idea) n'est dans le commit.
+
+## 6. Ouvrir la pull request
+
+1. Montre au développeur le titre et la description prévus, et attends son accord avant de pousser.
+2. Pousse la branche, puis crée la pull request vers `main` avec `gh pr create`.
+3. Titre : `LOOT-xxx Titre de la story`.
+4. Description courte et factuelle, sur ce modèle :
+
+```
+Story : https://jasonngueguim.atlassian.net/browse/LOOT-xxx
+
+Ce qui change
+- deux à cinq puces, concrètes
+
+Comment tester
+- les étapes pour vérifier à la main, ou la commande de test
+
+Points d'attention
+- ce que le relecteur doit regarder de près, ou "Rien de particulier"
+```
+
+Pas de section "Résumé" qui répète le titre, pas de liste de fichiers modifiés, pas d'emojis, pas de signature Claude.
+
+## 7. Documenter sur Confluence
+
+Mets à jour Confluence seulement quand la story change quelque chose que l'équipe doit connaître sans lire le code :
+- nouvelle route ou route modifiée : page des routes de l'API (méthode, chemin, rôle requis, codes de réponse) ;
+- nouvelle table ou colonne : page du modèle de données ;
+- décision structurante validée avec le développeur : nouvelle page ADR (Contexte, Décision, Alternatives écartées, Conséquences) et ligne dans l'index des ADR ;
+- nouvelle commande, variable d'environnement ou étape d'installation : page d'installation.
+
+N'y recopie pas le code. Écris comme pour un collègue qui arrive sur le projet. Si rien n'est à documenter, ne crée rien.
+
+## 8. Clôturer
+
+1. Ajoute un commentaire sur le ticket Jira avec le lien de la pull request et, si besoin, ce qui reste à faire.
+2. Passe le ticket au statut "En revue" s'il existe, sinon laisse-le "En cours".
+3. Fais au développeur un résumé de trois ou quatre lignes : ce qui est fait, ce qui est testé, les pages Confluence touchées, ce que tu as remarqué hors périmètre.

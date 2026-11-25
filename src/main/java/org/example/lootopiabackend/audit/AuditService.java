@@ -1,6 +1,7 @@
 package org.example.lootopiabackend.audit;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -39,6 +40,17 @@ public class AuditService {
         } catch (RuntimeException ex) {
             log.error("Impossible d'écrire l'événement {} dans le journal", type, ex);
         }
+    }
+
+    /** Nombre d'événements d'un type pour un compte depuis une date, par exemple les échecs de connexion (RG-23). */
+    public long countSince(AuditEventType type, UUID userId, Instant since) {
+        return repository.countByTypeAndUserIdAndOccurredAtAfter(type, userId, since);
+    }
+
+    /** Date du dernier événement d'un type pour un compte depuis une date, s'il y en a un. */
+    public Optional<Instant> lastSince(AuditEventType type, UUID userId, Instant since) {
+        return repository.findFirstByTypeAndUserIdAndOccurredAtAfterOrderByOccurredAtDesc(type, userId, since)
+                .map(AuditEvent::getOccurredAt);
     }
 
     private static String truncate(String detail) {

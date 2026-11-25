@@ -25,6 +25,7 @@ Le fichier `.env` est lu à la fois par Docker Compose et par l'API. Il n'est ja
 | DB_PORT | Port exposé par la base en local (5432 par défaut) |
 | DB_URL | URL JDBC utilisée par l'API |
 | FRONTEND_URL | URL du front autorisée par CORS, plusieurs valeurs possibles séparées par des virgules |
+| JWT_SECRET | Clé de signature des jetons d'accès, 32 caractères minimum (voir [ADR-007](docs/adr/0007-jwt-resource-server.md)). L'API ne démarre pas sans elle |
 
 ## Lancer la base
 

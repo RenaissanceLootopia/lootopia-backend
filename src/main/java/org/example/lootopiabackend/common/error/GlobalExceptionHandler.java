@@ -44,7 +44,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             // 403 de propriété levés par les services (ressource d'un autre utilisateur).
             recordAccessDenied(request);
         }
-        return problem(ex.getErrorType(), ex.getMessage());
+        ResponseEntity<ProblemDetail> response = problem(ex.getErrorType(), ex.getMessage());
+        ex.getProperties().forEach(response.getBody()::setProperty);
+        return response;
     }
 
     @ExceptionHandler(AuthenticationException.class)

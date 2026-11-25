@@ -1,4 +1,4 @@
-# ADR-007 : recette sur le serveur de l'école
+# ADR-008 : recette sur le serveur de l'école
 
 Statut : retenu pour la recette, validation sur le serveur dans LOOT-349.
 
@@ -8,7 +8,7 @@ Le serveur de l'école sera utilisé pour la recette de Lootopia. L'école a con
 
 ## Décision
 
-Faire tourner le frontend statique, l'API Spring Boot et PostgreSQL sur un hôte avec Docker Compose. L'entrée HTTPS sert le site et transmet `/api/*` vers l'API sous la même origine. PostgreSQL utilise un volume persistant et reste sur le réseau interne des conteneurs avec l'API. Le contrat de session de l'ADR-002 continue à s'appliquer.
+Faire tourner le frontend statique, l'API Spring Boot et PostgreSQL sur un hôte avec Docker Compose. L'entrée HTTPS sert le site et transmet `/api/*` vers l'API sous la même origine. PostgreSQL utilise un volume persistant et reste sur le réseau interne des conteneurs avec l'API. Le contrat de session de l'ADR-002 et la validation des jetons décrite dans l'ADR-007 continuent à s'appliquer.
 
 Partir des versions GitHub des deux dépôts. Publier dans un registre privé une image pour chaque version du frontend et du backend, puis consigner les deux références exactes dans la configuration de recette. Le serveur tire les images avec un compte en lecture seule. Les secrets et les identifiants de registre restent sur le serveur et hors des dépôts.
 

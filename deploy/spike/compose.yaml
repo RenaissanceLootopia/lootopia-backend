@@ -21,6 +21,7 @@ services:
       DB_URL: jdbc:postgresql://db:5432/lootopia
       DB_USERNAME: lootopia
       DB_PASSWORD: ${SPIKE_DB_PASSWORD:?Définir SPIKE_DB_PASSWORD}
+      JWT_SECRET: ${SPIKE_JWT_SECRET:?Définir SPIKE_JWT_SECRET}
       FRONTEND_URL: http://localhost:${SPIKE_PORT:-8088}
     depends_on:
       db:

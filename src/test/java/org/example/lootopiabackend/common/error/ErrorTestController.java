@@ -31,6 +31,11 @@ class ErrorTestController {
         return request.pseudo();
     }
 
+    @GetMapping("/api/test-errors/not-owner")
+    String notOwner() {
+        throw new ApiException(ApiErrorType.FORBIDDEN, "Cette chasse ne vous appartient pas.");
+    }
+
     @GetMapping("/api/test-errors/organizer-only")
     @PreAuthorize("hasRole('ORGANISATEUR')")
     String organizerOnly() {

@@ -8,6 +8,7 @@ Avec Docker, Compose v2.17 ou plus récent, Bash, curl, OpenSSL et les deux dép
 
 ```bash
 export SPIKE_DB_PASSWORD="$(openssl rand -hex 24)"
+export SPIKE_JWT_SECRET="$(openssl rand -base64 48)"
 export SPIKE_PORT=8088
 docker compose -p lootopia-spike -f deploy/spike/compose.yaml up -d --build --wait
 bash deploy/spike/smoke.sh
@@ -40,4 +41,4 @@ Le fichier de sauvegarde contient les données de la base. Le tenir hors du dép
 
 ## Suite sur le serveur école
 
-[ADR-007](../../docs/adr/0007-recette-serveur-ecole.md) décrit la cible. L'essai local construit les images depuis les sources et utilise HTTP sur la boucle locale. LOOT-349 doit vérifier le vrai nom DNS, la terminaison HTTPS, l'accès depuis le réseau prévu et la récupération des images versionnées.
+[ADR-008](../../docs/adr/0008-recette-serveur-ecole.md) décrit la cible. L'essai local construit les images depuis les sources et utilise HTTP sur la boucle locale. LOOT-349 doit vérifier le vrai nom DNS, la terminaison HTTPS, l'accès depuis le réseau prévu et la récupération des images versionnées.

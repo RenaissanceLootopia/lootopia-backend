@@ -28,9 +28,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     // Routes qui n'ont pas besoin du jeton d'accès. On ignore l'en-tête Authorization, sinon un jeton expiré
-    // envoyé par le front ferait échouer en 401 la connexion ou le rafraîchissement de session.
+    // envoyé par le front ferait échouer en 401 la connexion, le rafraîchissement ou la déconnexion.
     private static final Set<String> TOKENLESS_ROUTES = Set.of(
-            "/api/auth/login", "/api/auth/register", "/api/auth/refresh");
+            "/api/auth/login", "/api/auth/register", "/api/auth/refresh", "/api/auth/logout");
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, ProblemDetailSecurityHandler problemHandler,

@@ -67,4 +67,18 @@ public class RefreshToken {
     public Instant getRevokedAt() {
         return revokedAt;
     }
+
+    boolean isRevoked() {
+        return revokedAt != null;
+    }
+
+    boolean isExpired(Instant now) {
+        return !expiresAt.isAfter(now);
+    }
+
+    void revoke(Instant now) {
+        if (revokedAt == null) {
+            revokedAt = now;
+        }
+    }
 }

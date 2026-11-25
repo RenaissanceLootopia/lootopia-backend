@@ -14,7 +14,7 @@ L'ADR-002 fixe le principe des jetons : un JWT HS256 de 15 minutes, qui contient
 - Vérification : le filtre Bearer de Spring Security, avec un `NimbusJwtDecoder` limité à HS256. Il contrôle la signature et l'expiration (60 secondes de tolérance d'horloge).
 - Le `sub` devient le nom du principal (lu par `CurrentUser.idOrNull()`), la claim `role` devient `ROLE_JOUEUR` ou `ROLE_ORGANISATEUR`.
 - Les 401 et 403 du filtre passent par `ProblemDetailSecurityHandler`, donc au format de l'ADR-003.
-- L'en-tête Authorization est ignoré sur `/api/auth/login`, `/api/auth/register` et `/api/auth/refresh`, pour qu'un jeton expiré envoyé par le front ne fasse pas échouer la connexion ou le rafraîchissement.
+- L'en-tête Authorization est ignoré sur `/api/auth/login`, `/api/auth/register`, `/api/auth/refresh` et `/api/auth/logout`, pour qu'un jeton expiré envoyé par le front ne fasse pas échouer la connexion, le rafraîchissement ou la déconnexion.
 
 ## Alternatives écartées
 

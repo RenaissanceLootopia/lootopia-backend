@@ -101,14 +101,21 @@ class AuditIntegrationTest {
                 .andExpect(status().isBadRequest());
         mockMvc.perform(get("/api/test-errors/organizer-only").with(user(playerId.toString()).roles("JOUEUR")))
                 .andExpect(status().isForbidden());
-        // La route de connexion arrive avec LOOT-334 : on écrit ici ce qu'elle enregistrera,
-        // pour un compte connu puis pour un e-mail inconnu (user_id vide, e-mail jamais écrit).
-        auditService.record(AuditEventType.LOGIN_FAILURE, playerId, null);
-        auditService.record(AuditEventType.LOGIN_FAILURE, null, null);
+        // Connexions échouées : mauvais mot de passe sur un compte connu, puis e-mail inconnu.
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody(EMAIL, PASSWORD + "-faux")))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody("inconnu-" + EMAIL, PASSWORD)))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody(EMAIL, PASSWORD)))
+                .andExpect(status().isOk());
 
         List<String> rows = jdbcTemplate.queryForList(
                 "select concat_ws('|', type, user_id, detail) from audit_event", String.class);
-        assertThat(rows).hasSize(3);
+        // ACCESS_DENIED, deux LOGIN_FAILURE et LOGIN_SUCCESS
+        assertThat(rows).hasSize(4);
         for (String row : rows) {
             String lower = row.toLowerCase(Locale.ROOT);
             assertThat(lower).doesNotContain(PASSWORD).doesNotContain(EMAIL.toLowerCase(Locale.ROOT));
@@ -156,6 +163,10 @@ class AuditIntegrationTest {
                 {"email": "%s", "pseudo": "journal", "password": "%s", "role": "JOUEUR",
                  "acceptTerms": true, "ageConfirmed": true}
                 """.formatted(email, password);
+    }
+
+    private static String loginBody(String email, String password) {
+        return "{\"email\": \"" + email + "\", \"password\": \"" + password + "\"}";
     }
 
     private int countEvents() {

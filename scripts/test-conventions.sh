@@ -52,3 +52,45 @@ commit "ci: installer les conventions LOOT-352"
 BASE_REF=main check_pr "chore: installer les conventions LOOT-352"
 commit "Ancien format ajouté après l'installation"
 BASE_REF=main must_reject "chore: installer les conventions LOOT-352" "Commit $(git rev-parse HEAD) invalide"
+
+# Une fusion en squash ajoute « (#n) » au titre du commit, mais pas à celui de la PR.
+commit "feat(auth): connecter un utilisateur LOOT-334 (#15)"
+base=$(git rev-parse HEAD~1)
+check_pr "feat(auth): connecter un utilisateur LOOT-334"
+must_reject "feat(auth): connecter un utilisateur LOOT-334 (#15)" "Titre de la PR invalide"
+commit "feat: sans clé Jira (#16)"
+must_reject "feat: sans clé Jira LOOT-334" "Commit $(git rev-parse HEAD) invalide"
+base=$(git rev-parse HEAD)
+
+# Les commits de fusion écrits par GitHub ne sont pas vérifiés.
+git switch -q -c branche-fusion
+commit "fix: corriger la fusion LOOT-355"
+git switch -q -
+git -c commit.gpgsign=false merge -q --no-ff -m "Merge pull request #8 from org/branche-fusion" branche-fusion
+base=$(git rev-parse HEAD~1)
+check_pr "fix: corriger la fusion LOOT-355"
+
+# Première livraison : un commit à l'ancien format déjà livré sur main, puis repris dans
+# develop par une fusion de main, n'est pas revérifié.
+repo2=$(mktemp -d)
+trap 'rm -rf "$repo" "$repo2"' EXIT
+cd "$repo2"
+git init -q -b main
+git config user.name "Test"
+git config user.email "test@example.invalid"
+commit "Historique avant la convention"
+git switch -q -c develop
+mkdir -p scripts
+cp "$validator" scripts/check-conventions.sh
+git add scripts/check-conventions.sh
+commit "ci: installer les conventions LOOT-352"
+git switch -q main
+commit "LOOT-351 Ancien format livré sur main"
+base=$(git rev-parse HEAD)
+git switch -q develop
+git -c commit.gpgsign=false merge -q --no-ff -m "Merge branch 'main' into develop" main
+BASE_REF=main check_pr "chore(release): livrer la première version LOOT-352"
+commit "Ancien format ajouté dans develop"
+BASE_REF=main must_reject "chore(release): livrer la première version LOOT-352" "Commit $(git rev-parse HEAD) invalide"
+
+echo "Validateur des conventions : tous les cas passent."

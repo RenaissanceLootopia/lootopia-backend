@@ -13,5 +13,6 @@ Une décision ne se modifie pas après coup : si on change d'avis, on écrit un 
 | [ADR-005](0005-ci-sans-blocage-de-fusion.md) | CI sans blocage de la fusion | Accepté |
 | [ADR-006](0006-versionnement-semantique.md) | Versionnement sémantique et livraisons | Accepté |
 | [ADR-007](0007-jwt-resource-server.md) | Jetons d'accès avec le Resource Server de Spring Security | Accepté |
+| [ADR-008](0008-recette-serveur-ecole.md) | Recette sur le serveur de l'école | Retenu pour la recette |
 
 Modèle pour un nouvel ADR : copier un fichier existant et garder les sections Contexte, Décision, Conséquences.

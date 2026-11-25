@@ -61,3 +61,13 @@ throw new ApiException(ApiErrorType.CONFLICT, "Cet e-mail est déjà utilisé.")
 ```
 
 Le message est renvoyé tel quel au client, il doit donc être en français et sans détail technique.
+
+## Journal des événements sensibles
+
+Les événements listés dans RG-17 (connexions, blocages, accès refusés, actions sur les chasses, suppression de compte) sont écrits dans la table `audit_event`. Depuis un service :
+
+```java
+auditService.record(AuditEventType.HUNT_PUBLISHED, CurrentUser.idOrNull(), "chasse " + hunt.getId());
+```
+
+L'événement est écrit dans sa propre transaction : il reste même si la requête échoue ensuite. Le détail ne doit jamais contenir de mot de passe, de jeton, d'e-mail saisi ni d'adresse IP. Les accès refusés (403) sont journalisés automatiquement par le traitement des erreurs, il n'y a rien à ajouter dans les contrôleurs.

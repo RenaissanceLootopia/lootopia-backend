@@ -34,7 +34,7 @@ Pour réaliser une story, utiliser le skill `/story LOOT-xxx` (`.claude/skills/s
 - Jamais de tiret cadratin ni demi-cadratin dans le code, les commits, les PR, Jira ou Confluence.
 
 - Tout le contenu destiné à l'équipe (tickets, docs, messages d'erreur, interface) est en français.
-- Branche par ticket : `LOOT-xxx-description-courte`. Message de commit et titre de PR commencent par la clé Jira.
+- Git flow : les branches partent de `develop` et s'appellent `feature/LOOT-xxx/description-courte` (story, tâche) ou `fix/LOOT-xxx/description-courte` (bug). Les pull requests visent `develop` ; `main` ne reçoit que des livraisons. Message de commit et titre de PR commencent par la clé Jira.
 - Chaque nouvelle règle métier implémentée cite son RG-xx dans le test qui la vérifie.
 - La réponse attendue d'une étape ne doit jamais sortir dans une réponse destinée au Joueur (RG-16). Les DTO Joueur et Organisateur sont séparés.
 - Aucun secret dans le dépôt, configuration par variables d'environnement.

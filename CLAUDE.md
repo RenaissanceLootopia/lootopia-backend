@@ -28,13 +28,15 @@ Pas encore planifié : L4 (suivi Organisateur EF-018, purge du journal EF-031), 
 
 ## Conventions
 
+- Les messages de commit et les titres de PR suivent Conventional Commits et se terminent par la clé Jira, par exemple `feat(auth): ajouter la connexion LOOT-352`. Marquer une incompatibilité avec `!` dans le titre ou un pied de page `BREAKING CHANGE:`. Les règles de livraison sont décrites dans [ADR-006](docs/adr/0006-versionnement-semantique.md).
+
 Pour réaliser une story, utiliser le skill `/story LOOT-xxx` (`.claude/skills/story/SKILL.md`). Il décrit tout le déroulé : Confluence, branche, tests, commits, pull request, documentation.
 
 - Les commits et pull requests sont au nom du développeur, sans aucune mention de Claude (réglé dans `.claude/settings.json`).
 - Jamais de tiret cadratin ni demi-cadratin dans le code, les commits, les PR, Jira ou Confluence.
 
 - Tout le contenu destiné à l'équipe (tickets, docs, messages d'erreur, interface) est en français.
-- Git flow : les branches partent de `develop` et s'appellent `feature/LOOT-xxx/description-courte` (story, tâche) ou `fix/LOOT-xxx/description-courte` (bug). Les pull requests visent `develop` ; `main` ne reçoit que des livraisons. Message de commit et titre de PR commencent par la clé Jira.
+- Les branches de travail partent de `develop` et suivent le format `feature/LOOT-xxx/description-courte` pour une story ou une tâche, et `fix/LOOT-xxx/description-courte` pour un bug. Les pull requests des tickets visent `develop`. Les livraisons passent par une PR de `develop` vers `main`.
 - Chaque nouvelle règle métier implémentée cite son RG-xx dans le test qui la vérifie.
 - La réponse attendue d'une étape ne doit jamais sortir dans une réponse destinée au Joueur (RG-16). Les DTO Joueur et Organisateur sont séparés.
 - Aucun secret dans le dépôt, configuration par variables d'environnement.

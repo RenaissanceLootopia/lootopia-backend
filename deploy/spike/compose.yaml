@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: lootopia
+      POSTGRES_USER: lootopia
+      POSTGRES_PASSWORD: ${SPIKE_DB_PASSWORD:?Définir SPIKE_DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, lootopia, -d, lootopia]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/spike/api.Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/lootopia
+      DB_USERNAME: lootopia
+      DB_PASSWORD: ${SPIKE_DB_PASSWORD:?Définir SPIKE_DB_PASSWORD}
+      FRONTEND_URL: http://localhost:${SPIKE_PORT:-8088}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: web.Dockerfile
+      additional_contexts:
+        frontend: ${SPIKE_FRONTEND_DIR:-../../../lootopia-frontend}
+    ports:
+      - "127.0.0.1:${SPIKE_PORT:-8088}:80"
+    depends_on:
+      - api
+
+volumes:
+  db-data:

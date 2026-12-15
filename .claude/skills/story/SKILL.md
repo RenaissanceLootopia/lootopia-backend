@@ -10,7 +10,7 @@ Tu aides un membre de l'équipe Lootopia à réaliser la story passée en argume
 
 Infos utiles :
 - Jira : site `jasonngueguim.atlassian.net`, projet `LOOT` (cloudId `3c0de076-3f7f-415b-a26d-10e30590ddc5`).
-- Confluence : espace `LOOT` sur le même site.
+- Confluence : espace `LOOT` sur le même site. Pages de référence : « État de l'application » (2359298), « Routes de l'API » (2424834), « Modèle de données » (2424853), « Conventions » (589825), et la page du sprint en cours (par exemple « Sprint 3 : création et publication de chasse », 2424872).
 - Dépôts GitHub : `RenaissanceLootopia/lootopia-backend` et `RenaissanceLootopia/lootopia-frontend`. Le CLAUDE.md du dépôt courant donne la stack et les conventions.
 
 Règles qui valent pour toute la story :
@@ -21,7 +21,7 @@ Règles qui valent pour toute la story :
 ## 1. Comprendre la story
 
 1. Lis le ticket Jira (résumé, description, critères d'acceptation, epic parent, tickets liés). Note les références EF-xxx et RG-xx.
-2. Lis les pages Confluence utiles de l'espace LOOT : au minimum les conventions, les ADR liés au sujet, et les pages d'architecture concernées (modèle de données, routes de l'API). Cherche aussi les règles RG-xx citées dans la page du cahier des charges.
+2. Lis les pages Confluence utiles de l'espace LOOT : d'abord « État de l'application », pour savoir ce qui existe vraiment sur `develop`, puis la page du sprint en cours (ordre de réalisation, contrat d'API), « Routes de l'API », « Modèle de données », les conventions et les ADR liés au sujet. Les règles RG-xx sont dans le cahier des charges local ; à défaut, le ticket les cite.
 3. Si Confluence n'est pas accessible, rabats-toi sur le CLAUDE.md, `docs/` dans le dépôt et le cahier des charges local s'il existe, et préviens le développeur.
 4. Vérifie que les stories dont celle-ci dépend sont faites. Si ce n'est pas le cas, dis-le avant de continuer.
 5. Résume au développeur en quelques lignes ce que tu as compris et comment tu comptes t'y prendre. Pose tes questions s'il reste une vraie ambiguïté, sinon avance.
@@ -93,12 +93,14 @@ Pas de section "Résumé" qui répète le titre, pas de liste de fichiers modifi
 ## 7. Documenter sur Confluence
 
 Mets à jour Confluence seulement quand la story change quelque chose que l'équipe doit connaître sans lire le code :
-- nouvelle route ou route modifiée : page des routes de l'API (méthode, chemin, rôle requis, codes de réponse) ;
-- nouvelle table ou colonne : page du modèle de données ;
+- ce qui est désormais livré (route, table, écran, événement du journal, commande) : page « État de l'application », section concernée, et date de mise à jour en haut de page ;
+- nouvelle route ou route modifiée : page « Routes de l'API » (méthode, chemin, rôle requis, corps, codes de réponse, règles) ;
+- nouvelle table ou colonne : page « Modèle de données » (et numéro de la dernière migration) ;
 - décision structurante validée avec le développeur : nouvelle page ADR (Contexte, Décision, Alternatives écartées, Conséquences) et ligne dans l'index des ADR ;
-- nouvelle commande, variable d'environnement ou étape d'installation : page d'installation.
+- nouvelle commande, variable d'environnement ou étape d'installation : README du dépôt, et mention dans « État de l'application » ;
+- écart avec la page du sprint (contrat d'API modifié, choix différent) : le noter sur la page du sprint et dans le ticket concerné.
 
-N'y recopie pas le code. Écris comme pour un collègue qui arrive sur le projet. Si rien n'est à documenter, ne crée rien.
+N'y recopie pas le code. Écris comme pour un collègue, ou l'agent IA d'un collègue, qui arrive sur le projet sans autre contexte. Ne décris que ce qui est fusionné sur `develop` ; si la PR n'est pas encore fusionnée, précise-le ou fais la mise à jour après la fusion. Si rien n'est à documenter, ne crée rien.
 
 ## 8. Clôturer
 

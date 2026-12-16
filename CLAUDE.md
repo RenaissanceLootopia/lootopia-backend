@@ -43,6 +43,7 @@ Les tickets ont des labels `backend` / `frontend` / `devops` / `design` et `spri
 ## Conventions
 
 - Les messages de commit et les titres de PR suivent Conventional Commits et se terminent par la clé Jira, par exemple `feat(auth): ajouter la connexion LOOT-352`. Marquer une incompatibilité avec `!` dans le titre ou un pied de page `BREAKING CHANGE:`. Les règles de livraison sont décrites dans [ADR-006](docs/adr/0006-versionnement-semantique.md).
+- Le contrôle de ces titres et la publication des versions vivent dans le dépôt commun RenaissanceLootopia/lootopia-ci (actions `conventions` et `release`, ADR-012), appelé par les deux dépôts avec un tag figé. Une correction s'y fait une fois, puis chaque dépôt passe au nouveau tag. Seul `.release/version.mjs` reste ici.
 
 Pour réaliser une story, utiliser le skill `/story LOOT-xxx` (`.claude/skills/story/SKILL.md`). Il décrit tout le déroulé : Confluence, branche, tests, commits, pull request, documentation. Pour créer une story, utiliser `/jira-story`.
 

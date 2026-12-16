@@ -124,6 +124,10 @@ bash scripts/apply-rulesets.sh RenaissanceLootopia/lootopia-backend .github/rule
 
 Le même script applique ceux du frontend, depuis le dossier `.github/rulesets` de ce dépôt.
 
+## Contrôles communs aux deux dépôts
+
+Le contrôle des commits conventionnels (« Validation des commits et du titre ») et la publication des versions (« Publier la version ») ne sont pas écrits dans ce dépôt : ce sont les actions `conventions` et `release` du dépôt [lootopia-ci](https://github.com/RenaissanceLootopia/lootopia-ci), appelées depuis `.github/workflows/conventions.yml` et `ci.yml` dans une version figée par tag ([ADR-012](docs/adr/0012-ci-commune.md)). Seul `.release/version.mjs`, qui lit et écrit la version du `pom.xml`, est propre au backend. Pour corriger un de ces contrôles, ouvrir une pull request dans lootopia-ci, puis passer au nouveau tag ici et dans le frontend.
+
 ## Matrice de traçabilité
 
 Chaque test qui vérifie une exigence du cahier des charges la cite, dans la Javadoc de la classe (l'exigence vaut alors pour toute la classe), dans celle de la méthode, dans un commentaire à l'intérieur du test ou dans un nom de cas paramétré. Format attendu : `EF-001`, `RG-01`, `ENF-001` (trois chiffres pour EF et ENF, deux pour RG). Les cas fournis par une `@MethodSource` comptent pour le test qui l'utilise.

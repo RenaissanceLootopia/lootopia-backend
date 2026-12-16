@@ -99,17 +99,13 @@ jobs:
         with:
           fetch-depth: 0
           ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm ci --prefix .release --ignore-scripts
       - uses: actions/download-artifact@v4
         with:
           name: openapi
           path: ${{ runner.temp }}/openapi
-      - name: Publier sur GitHub
-        env:
-          GH_TOKEN: ${{ github.token }}
-          FIRST_PRODUCTION: ${{ inputs.first-production }}
-          OPENAPI_SPEC: ${{ runner.temp }}/openapi/openapi.json
-        run: node .release/publish.mjs
+      # Publication commune aux deux dépôts (ADR-012) ; seul .release/version.mjs est propre au backend.
+      - uses: RenaissanceLootopia/lootopia-ci/release@v1.0.0
+        with:
+          github-token: ${{ github.token }}
+          first-production: ${{ inputs.first-production }}
+          assets: ${{ runner.temp }}/openapi/openapi.json

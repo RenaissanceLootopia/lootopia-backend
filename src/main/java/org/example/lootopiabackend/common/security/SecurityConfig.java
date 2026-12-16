@@ -54,6 +54,8 @@ public class SecurityConfig {
                         .accessDeniedHandler(problemHandler))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
+                        // ADR-009 : la documentation est lisible sans jeton, les routes qu'elle décrit restent protégées.
+                        .requestMatchers("/api/docs", "/api/docs/**").permitAll()
                         // Page d'erreur interne de Spring Boot, sinon une erreur deviendrait un 401.
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated());

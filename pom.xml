@@ -29,6 +29,7 @@
     <properties>
         <java.version>21</java.version>
         <springdoc.version>3.3.0</springdoc.version>
+        <jacoco.version>0.8.14</jacoco.version>
     </properties>
     <dependencies>
         <dependency>
@@ -107,6 +108,36 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <!-- Couverture des tests (LOOT-375) : rapport HTML, XML et CSV dans target/site/jacoco à chaque verify. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <configuration>
+                    <!-- Hors mesure : jeu de démonstration (profil demo), classes de configuration et point d'entrée. -->
+                    <excludes>
+                        <exclude>org/example/lootopiabackend/demo/**</exclude>
+                        <exclude>org/example/lootopiabackend/**/*Config.class</exclude>
+                        <exclude>org/example/lootopiabackend/**/*Config$*.class</exclude>
+                        <exclude>org/example/lootopiabackend/LootopiaBackendApplication.class</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

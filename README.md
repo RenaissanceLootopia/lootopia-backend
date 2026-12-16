@@ -126,7 +126,7 @@ Le même script applique ceux du frontend, depuis le dossier `.github/rulesets` 
 
 ## Contrôles communs aux deux dépôts
 
-Le contrôle des commits conventionnels (« Validation des commits et du titre ») et la publication des versions (« Publier la version ») ne sont pas écrits dans ce dépôt : ce sont les actions `conventions` et `release` du dépôt [lootopia-ci](https://github.com/RenaissanceLootopia/lootopia-ci), appelées depuis `.github/workflows/conventions.yml` et `ci.yml` dans une version figée par tag ([ADR-012](docs/adr/0012-ci-commune.md)). Seul `.release/version.mjs`, qui lit et écrit la version du `pom.xml`, est propre au backend. Pour corriger un de ces contrôles, ouvrir une pull request dans lootopia-ci, puis passer au nouveau tag ici et dans le frontend.
+Le contrôle des commits conventionnels (« Validation des commits et du titre »), la publication des versions (« Publier la version ») et le résumé de couverture ne sont pas écrits dans ce dépôt : ce sont les actions `conventions`, `release` et `coverage` du dépôt [lootopia-ci](https://github.com/RenaissanceLootopia/lootopia-ci), appelées depuis `.github/workflows/conventions.yml` et `ci.yml` dans une version figée par tag ([ADR-012](docs/adr/0012-ci-commune.md)). Seul `.release/version.mjs`, qui lit et écrit la version du `pom.xml`, est propre au backend. Pour corriger un de ces contrôles, ouvrir une pull request dans lootopia-ci, puis passer au nouveau tag ici et dans le frontend.
 
 ## Matrice de traçabilité
 
@@ -155,6 +155,12 @@ Le script prend la matrice de la dernière CI réussie des deux dépôts sur la 
 Docker doit tourner : les tests d'intégration démarrent leur propre PostgreSQL avec Testcontainers, ils n'utilisent pas la base de Docker Compose.
 
 La même commande tourne dans la CI GitHub Actions sur chaque pull request vers `develop` et `main`.
+
+### Couverture des tests
+
+`./mvnw verify` mesure aussi la couverture avec JaCoCo. Le rapport est écrit dans `target/site/jacoco` : `index.html` à ouvrir dans un navigateur, `jacoco.xml` et `jacoco.csv` pour les outils. Ne sont pas mesurés : le paquet `demo` (jeu de démonstration), les classes de configuration (`*Config`) et `LootopiaBackendApplication`. La liste est dans le `pom.xml`.
+
+Dans la CI, le job « Build et tests » écrit dans son résumé la couverture du projet (lignes et branches) et, sur une pull request, celle des fichiers Java modifiés, avec l'action `coverage` de lootopia-ci. Le rapport HTML complet est dans l'artefact `couverture` du workflow. Aucun seuil ne fait échouer la CI pour l'instant (ENF-014).
 
 ## Format des erreurs
 

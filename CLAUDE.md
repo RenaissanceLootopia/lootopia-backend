@@ -4,7 +4,7 @@ Prototype de chasse au trésor par étapes pour le client Out of Cache (projet f
 
 ## Avant toute tâche
 
-Lire la page Confluence « État de l'application » (espace LOOT, page 2359298). Elle décrit ce qui fonctionne réellement sur `develop` dans les deux dépôts, ce qui n'existe pas encore et les pièges connus. Ce fichier ne donne que les repères stables ; l'état du projet vit dans Confluence et le travail en cours dans Jira.
+Lire la page Confluence « État de l'application » (espace LOOT, page 2359298). Elle décrit ce qui fonctionne réellement sur `develop` dans les deux dépôts (un élément marqué « en revue, PR » attend la fusion de sa pull request), ce qui n'existe pas encore et les pièges connus. Ce fichier ne donne que les repères stables ; l'état du projet vit dans Confluence et le travail en cours dans Jira.
 
 ## Dépôts
 
@@ -54,4 +54,4 @@ Pour réaliser une story, utiliser le skill `/story LOOT-xxx` (`.claude/skills/s
 - Chaque nouvelle règle métier implémentée cite son RG-xx dans le test qui la vérifie.
 - La réponse attendue d'une étape ne doit jamais sortir dans une réponse destinée au Joueur (RG-16). Les DTO Joueur et Organisateur sont séparés.
 - Aucun secret dans le dépôt, configuration par variables d'environnement.
-- Une story qui ajoute ou modifie une route, une table, un écran ou un événement du journal met à jour les pages Confluence concernées (« État de l'application », « Routes de l'API », « Modèle de données »). Ne décrire dans Confluence que ce qui est fusionné sur `develop`.
+- Une story qui ajoute ou modifie une route, une table, un écran ou un événement du journal met à jour les pages Confluence concernées (« État de l'application », « Routes de l'API », « Modèle de données »). La mise à jour se fait dès l'ouverture de la pull request, avec la mention « en revue, PR backend #n » ; le skill `/story` retire ces mentions au début de la story suivante, une fois la PR fusionnée. Sans cette mention, un élément décrit dans Confluence est fusionné sur `develop`.

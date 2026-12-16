@@ -22,9 +22,10 @@ Règles qui valent pour toute la story :
 
 1. Lis le ticket Jira (résumé, description, critères d'acceptation, epic parent, tickets liés). Note les références EF-xxx et RG-xx.
 2. Lis les pages Confluence utiles de l'espace LOOT : d'abord « État de l'application », pour savoir ce qui existe vraiment sur `develop`, puis la page du sprint en cours (ordre de réalisation, contrat d'API), « Routes de l'API », « Modèle de données », les conventions et les ADR liés au sujet. Les règles RG-xx sont dans le cahier des charges local ; à défaut, le ticket les cite.
-3. Si Confluence n'est pas accessible, rabats-toi sur le CLAUDE.md, `docs/` dans le dépôt et le cahier des charges local s'il existe, et préviens le développeur.
-4. Vérifie que les stories dont celle-ci dépend sont faites. Si ce n'est pas le cas, dis-le avant de continuer.
-5. Résume au développeur en quelques lignes ce que tu as compris et comment tu comptes t'y prendre. Pose tes questions s'il reste une vraie ambiguïté, sinon avance.
+3. Fais le ménage des pull requests en revue, sans demander : cherche la mention « en revue, PR » dans « État de l'application », « Routes de l'API » et « Modèle de données ». Pour chacune, regarde l'état de la PR (`gh pr view <n> --repo RenaissanceLootopia/lootopia-<backend|frontend> --json state,mergedAt`). Fusionnée : retire la mention, l'élément est livré. Fermée sans fusion : retire ce qu'elle avait ajouté et signale-le au développeur. Encore ouverte : ne touche à rien. Mets à jour la date en haut de « État de l'application » si tu as changé quelque chose.
+4. Si Confluence n'est pas accessible, rabats-toi sur le CLAUDE.md, `docs/` dans le dépôt et le cahier des charges local s'il existe, et préviens le développeur.
+5. Vérifie que les stories dont celle-ci dépend sont faites. Si ce n'est pas le cas, dis-le avant de continuer.
+6. Résume au développeur en quelques lignes ce que tu as compris et comment tu comptes t'y prendre. Pose tes questions s'il reste une vraie ambiguïté, sinon avance.
 
 ## 2. Préparer la branche
 
@@ -92,6 +93,8 @@ Pas de section "Résumé" qui répète le titre, pas de liste de fichiers modifi
 
 ## 7. Documenter sur Confluence
 
+Fais cette étape juste après l'ouverture de la pull request, sans attendre sa fusion ni une demande du développeur. Tout ce que tu ajoutes ou modifies porte la mention « en revue, PR backend #n » (ou « PR frontend #n »), avec le lien. Le ménage du point 3 de l'étape 1 retire ces mentions une fois la PR fusionnée : personne n'a à revenir sur la page à la main.
+
 Mets à jour Confluence seulement quand la story change quelque chose que l'équipe doit connaître sans lire le code :
 - ce qui est désormais livré (route, table, écran, événement du journal, commande) : page « État de l'application », section concernée, et date de mise à jour en haut de page ;
 - nouvelle route ou route modifiée : page « Routes de l'API » (méthode, chemin, rôle requis, corps, codes de réponse, règles) ;
@@ -100,10 +103,10 @@ Mets à jour Confluence seulement quand la story change quelque chose que l'équ
 - nouvelle commande, variable d'environnement ou étape d'installation : README du dépôt, et mention dans « État de l'application » ;
 - écart avec la page du sprint (contrat d'API modifié, choix différent) : le noter sur la page du sprint et dans le ticket concerné.
 
-N'y recopie pas le code. Écris comme pour un collègue, ou l'agent IA d'un collègue, qui arrive sur le projet sans autre contexte. Ne décris que ce qui est fusionné sur `develop` ; si la PR n'est pas encore fusionnée, précise-le ou fais la mise à jour après la fusion. Si rien n'est à documenter, ne crée rien.
+N'y recopie pas le code. Écris comme pour un collègue, ou l'agent IA d'un collègue, qui arrive sur le projet sans autre contexte. Sans mention « en revue », un élément est considéré comme fusionné sur `develop`. Si rien n'est à documenter, ne crée rien.
 
 ## 8. Clôturer
 
 1. Ajoute un commentaire sur le ticket Jira avec le lien de la pull request et, si besoin, ce qui reste à faire.
-2. Passe le ticket au statut "En revue" s'il existe, sinon laisse-le "En cours".
+2. Passe le ticket au statut "Revue".
 3. Fais au développeur un résumé de trois ou quatre lignes : ce qui est fait, ce qui est testé, les pages Confluence touchées, ce que tu as remarqué hors périmètre.

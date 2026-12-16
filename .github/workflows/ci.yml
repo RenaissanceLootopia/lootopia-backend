@@ -33,6 +33,14 @@ jobs:
       - name: Build et tests
         run: ./mvnw -B verify
 
+      # Écrite par OpenApiSpecExportTest, jointe ensuite à la release (ADR-010).
+      - name: Publier la description OpenAPI
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi
+          path: target/openapi.json
+          if-no-files-found: error
+
   release:
     name: Publier la version
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -51,8 +59,13 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --prefix .release --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: openapi
+          path: ${{ runner.temp }}/openapi
       - name: Publier sur GitHub
         env:
           GH_TOKEN: ${{ github.token }}
           FIRST_PRODUCTION: ${{ inputs.first-production }}
+          OPENAPI_SPEC: ${{ runner.temp }}/openapi/openapi.json
         run: node .release/publish.mjs

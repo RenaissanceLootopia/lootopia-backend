@@ -15,5 +15,6 @@ Une décision ne se modifie pas après coup : si on change d'avis, on écrit un 
 | [ADR-007](0007-jwt-resource-server.md) | Jetons d'accès avec le Resource Server de Spring Security | Accepté |
 | [ADR-008](0008-recette-serveur-ecole.md) | Recette sur le serveur de l'école | Retenu pour la recette |
 | [ADR-009](0009-documentation-openapi.md) | Documentation interactive de l'API avec springdoc-openapi | Accepté |
+| [ADR-010](0010-controle-du-contrat-openapi.md) | Publication du contrat OpenAPI et contrôle des ruptures en CI | Accepté |
 
 Modèle pour un nouvel ADR : copier un fichier existant et garder les sections Contexte, Décision, Conséquences.

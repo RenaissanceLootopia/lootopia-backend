@@ -69,4 +69,16 @@ public class OrganizerHuntController {
     public OrganizerHuntResponse update(@PathVariable UUID huntId, @Valid @RequestBody HuntRequest request) {
         return huntService.update(CurrentUser.idOrNull(), huntId, request);
     }
+
+    @Operation(summary = "Publier une de ses chasses",
+            description = "La chasse doit être en brouillon et complète (RG-05). Un refus pour chasse incomplète "
+                    + "porte la propriété missing, au même format que la lecture d'une chasse.")
+    @ApiResponse(responseCode = "200", description = "Chasse publiée")
+    @ApiResponse(responseCode = "403", description = "Le compte n'est pas Organisateur ou la chasse est à un autre")
+    @ApiResponse(responseCode = "404", description = "Chasse inexistante")
+    @ApiResponse(responseCode = "409", description = "Chasse incomplète, déjà publiée ou clôturée")
+    @PostMapping("/{huntId}/publish")
+    public OrganizerHuntResponse publish(@PathVariable UUID huntId) {
+        return huntService.publish(CurrentUser.idOrNull(), huntId);
+    }
 }

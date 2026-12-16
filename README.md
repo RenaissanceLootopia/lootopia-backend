@@ -44,6 +44,38 @@ Pour l'arrêter : `docker compose down` (ajouter `-v` pour effacer aussi les don
 
 L'API écoute sur http://localhost:8080. Au démarrage, Flyway applique les migrations de `src/main/resources/db/migration`. Le schéma n'est jamais modifié par Hibernate : toute évolution passe par un nouveau fichier de migration (`V2__description.sql`, etc.), et on ne modifie jamais une migration déjà fusionnée.
 
+## Charger le jeu de démonstration
+
+Pour tester les écrans ou préparer une démonstration sans tout ressaisir, une commande crée deux comptes et des chasses prêtes à l'emploi (EF-033, CR-10). La base doit tourner (`docker compose up -d`) :
+
+```
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+L'API démarre normalement et charge le jeu au passage ; on peut la laisser tourner ou l'arrêter et la relancer sans le profil. Avec le jar (en recette par exemple), la même chose s'écrit `java -jar <jar de l'API> --spring.profiles.active=demo`, ou avec la variable `SPRING_PROFILES_ACTIVE=demo` le temps d'un démarrage.
+
+Comptes de démonstration. Ces mots de passe sont publics : ils ne servent qu'à la démonstration et ne doivent jamais être réutilisés pour un vrai compte.
+
+| Rôle | E-mail | Mot de passe |
+|---|---|---|
+| Organisateur | organisateur.demo@lootopia.example | Demo-Organisateur-2026 |
+| Joueur | joueur.demo@lootopia.example | Demo-Joueur-2026 |
+
+Chasses de l'Organisateur de démonstration :
+
+- « Les secrets de l'île de Nantes », publiée, 3 étapes ;
+- « Promenade au Jardin des Plantes », publiée, 2 étapes ;
+- « Brouillon : énigmes du château des ducs », en brouillon et volontairement incomplète, pour voir le statut et la liste des manques dans le tableau de bord.
+
+Les réponses attendues des étapes sont dans `src/main/java/org/example/lootopiabackend/demo/DemoData.java`.
+
+À savoir :
+
+- Le jeu n'est jamais chargé sans le profil `demo` : ni au démarrage normal, ni en production. Ne pas activer ce profil en production.
+- Il passe par les services de l'application : mots de passe hachés avec BCrypt (RG-02), publication refusée si une chasse est incomplète (RG-05), événements `HUNT_CREATED` et `HUNT_PUBLISHED` écrits dans le journal comme pour une saisie à la main.
+- Relancer la commande ne crée pas de doublon : un compte est reconnu par son e-mail, une chasse par son titre chez l'Organisateur de démonstration. Seul ce qui manque est créé, rien n'est modifié ni effacé. Pour repartir du jeu d'origine, vider la base (`docker compose down -v`, puis `docker compose up -d`) et relancer la commande.
+- Si l'une des deux adresses existe déjà avec un autre rôle, le chargement s'arrête avec un message qui l'explique : supprimer ce compte puis relancer.
+
 ## Documentation de l'API
 
 Une fois l'API lancée :

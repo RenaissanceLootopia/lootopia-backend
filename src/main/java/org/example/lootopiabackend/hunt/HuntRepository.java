@@ -15,6 +15,9 @@ public interface HuntRepository extends JpaRepository<Hunt, UUID> {
     // Servi par l'index ix_hunt_owner (owner_id, updated_at DESC).
     List<Hunt> findByOwnerIdOrderByUpdatedAtDesc(UUID ownerId);
 
+    // Jeu de démonstration : une chasse déjà chargée est reconnue à son titre chez son Organisateur.
+    boolean existsByOwnerIdAndTitle(UUID ownerId, String title);
+
     // Catalogue Joueur (EF-020). Sans index dédié : le volume du prototype reste faible.
     List<Hunt> findByStatusOrderByPublishedAtDesc(HuntStatus status);
 

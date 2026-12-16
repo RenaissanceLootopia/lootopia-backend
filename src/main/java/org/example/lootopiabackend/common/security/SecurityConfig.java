@@ -58,6 +58,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/docs", "/api/docs/**").permitAll()
                         // Page d'erreur interne de Spring Boot, sinon une erreur deviendrait un 401.
                         .requestMatchers("/error").permitAll()
+                        // RG-04 : vérifié ici plutôt que par @PreAuthorize, pour qu'un Joueur reçoive 403
+                        // avant toute validation du corps ou recherche de la chasse.
+                        .requestMatchers("/api/organizer/**").hasRole("ORGANISATEUR")
                         .anyRequest().authenticated());
         return http.build();
     }

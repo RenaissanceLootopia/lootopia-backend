@@ -53,7 +53,10 @@ Règles qui valent pour toute la story :
 
 ## 4. Tester
 
-- Chaque critère d'acceptation de la story a au moins un test. Le nom ou un commentaire du test cite la règle vérifiée (RG-xx) quand il y en a une.
+- Chaque critère d'acceptation de la story a au moins un test. Le test cite chaque exigence qu'il vérifie (EF, RG, ENF) au format exact `EF-001`, `RG-01`, `ENF-001` : une citation compte comme preuve de couverture dans la matrice de traçabilité, donc ne cite que ce que le test vérifie vraiment.
+  - backend : dans la Javadoc de la méthode de test, un commentaire dans le test ou le nom d'un cas paramétré, plutôt que dans la Javadoc de la classe ;
+  - frontend : dans le titre du `it`, ou du `describe` si tout le bloc la vérifie.
+- Lance la matrice avant de commiter et vérifie que les exigences de la story y apparaissent et qu'aucun identifiant n'est signalé mal formé : `node scripts/traceability.mjs scan --repo backend src/test` (backend) ou `npm run tracabilite` (frontend).
 - Backend : tests d'intégration sur les routes (codes HTTP, corps de réponse, refus 400/403/409/429), tests unitaires pour la logique pure. Pour les droits, teste toujours le cas "mauvais rôle" et "pas le propriétaire".
 - Frontend : tests des comportements visibles (messages d'erreur, redirections, états désactivés), pas des détails d'implémentation.
 - Lance toute la suite avant de commiter :

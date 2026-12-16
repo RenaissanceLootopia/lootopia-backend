@@ -89,6 +89,11 @@ Pour essayer une route protégée, appeler `POST /api/auth/login`, copier `acces
 
 La description OpenAPI est aussi produite sans lancer l'API, par les tests : `./mvnw verify` écrit `target/openapi.json`. La CI la dépose en artefact `openapi` à chaque exécution du job « Build et tests » et la joint à chaque release GitHub. Pour générer des types côté front, prendre ce fichier plutôt que celui de l'API lancée en local. Voir [ADR-010](docs/adr/0010-controle-du-contrat-openapi.md).
 
+Deux adresses publiques, lisibles sans compte GitHub ([ADR-011](docs/adr/0011-depots-publics-et-fusion-bloquee.md)) :
+
+- contrat de `develop`, mis à jour à chaque push par le job « Publier le contrat de develop » : `https://github.com/RenaissanceLootopia/lootopia-backend/releases/download/contrat-develop/openapi.json` (pré-release `contrat-develop`, dont le tag suit le commit publié) ;
+- contrat d'une version livrée : `https://github.com/RenaissanceLootopia/lootopia-backend/releases/download/vX.Y.Z/openapi.json`.
+
 Sur chaque pull request vers `develop` ou `main`, le workflow « Contrat de l'API » compare la description de la PR à celle de la branche cible avec [oasdiff](https://github.com/oasdiff/oasdiff). La liste des changements s'affiche dans le résumé du job « Ruptures de contrat ».
 
 Une rupture fait échouer ce contrôle tant qu'elle n'est pas marquée. Sont des ruptures, par exemple : une route supprimée, un champ obligatoire ajouté à une requête, un champ retiré d'une réponse, un type changé. Pour la marquer :
@@ -106,6 +111,18 @@ bash scripts/export-openapi.sh target/contract/base.json origin/develop
 PR_TITLE="feat: mon titre LOOT-xxx" BASE_SHA=$(git merge-base origin/develop HEAD) HEAD_SHA=HEAD \
   bash scripts/check-contract.sh target/contract/base.json target/contract/head.json
 ```
+
+## Règles de fusion
+
+Le dépôt est public et ses branches `main` et `develop` sont protégées par des rulesets GitHub ([ADR-011](docs/adr/0011-depots-publics-et-fusion-bloquee.md)) : fusion uniquement par pull request, contrôles « Build et tests », « Validation des commits et du titre » et « Ruptures de contrat » obligatoires et verts, ni force push ni suppression. Sur `main`, seule la clé de déploiement du dépôt peut pousser directement : le job « Publier la version » l'utilise (secret `RELEASE_DEPLOY_KEY`) pour le commit et le tag de version. N'ajoutez pas d'autre clé de déploiement. Après une livraison, `main` revient dans `develop` par une pull request, fusionnée par un commit de fusion.
+
+Les rulesets sont décrits dans `.github/rulesets/`. Après une modification (job obligatoire renommé ou ajouté, par exemple), un administrateur de l'organisation les applique :
+
+```
+bash scripts/apply-rulesets.sh RenaissanceLootopia/lootopia-backend .github/rulesets
+```
+
+Le même script applique ceux du frontend, depuis le dossier `.github/rulesets` de ce dépôt.
 
 ## Matrice de traçabilité
 

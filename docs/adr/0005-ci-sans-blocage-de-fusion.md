@@ -1,6 +1,6 @@
 # ADR-005 : CI sans blocage de la fusion
 
-Statut : Accepté
+Statut : Remplacé par [ADR-011](0011-depots-publics-et-fusion-bloquee.md)
 Date : 24/11/2026
 
 ## Contexte

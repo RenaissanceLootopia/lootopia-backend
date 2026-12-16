@@ -61,6 +61,8 @@ public class SecurityConfig {
                         // RG-04 : vérifié ici plutôt que par @PreAuthorize, pour qu'un Joueur reçoive 403
                         // avant toute validation du corps ou recherche de la chasse.
                         .requestMatchers("/api/organizer/**").hasRole("ORGANISATEUR")
+                        // Catalogue et parcours du Joueur (EF-020) : un Organisateur reçoit 403.
+                        .requestMatchers("/api/hunts/**").hasRole("JOUEUR")
                         .anyRequest().authenticated());
         return http.build();
     }

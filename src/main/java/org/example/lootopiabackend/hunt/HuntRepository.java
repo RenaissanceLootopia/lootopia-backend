@@ -15,6 +15,9 @@ public interface HuntRepository extends JpaRepository<Hunt, UUID> {
     // Servi par l'index ix_hunt_owner (owner_id, updated_at DESC).
     List<Hunt> findByOwnerIdOrderByUpdatedAtDesc(UUID ownerId);
 
+    // Catalogue Joueur (EF-020). Sans index dédié : le volume du prototype reste faible.
+    List<Hunt> findByStatusOrderByPublishedAtDesc(HuntStatus status);
+
     /**
      * Verrouille la chasse jusqu'à la fin de la transaction : deux modifications d'étapes simultanées
      * passent l'une après l'autre, ce qui garde les positions continues et la limite de 20 étapes (RG-26).

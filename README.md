@@ -85,6 +85,28 @@ Une fois l'API lancée :
 
 Pour essayer une route protégée, appeler `POST /api/auth/login`, copier `accessToken` de la réponse, cliquer sur Authorize et le coller (sans le préfixe `Bearer`). Le jeton reste mémorisé au rechargement de la page. Voir [ADR-009](docs/adr/0009-documentation-openapi.md).
 
+## Contrat de l'API et ruptures
+
+La description OpenAPI est aussi produite sans lancer l'API, par les tests : `./mvnw verify` écrit `target/openapi.json`. La CI la dépose en artefact `openapi` à chaque exécution du job « Build et tests » et la joint à chaque release GitHub. Pour générer des types côté front, prendre ce fichier plutôt que celui de l'API lancée en local. Voir [ADR-010](docs/adr/0010-controle-du-contrat-openapi.md).
+
+Sur chaque pull request vers `develop` ou `main`, le workflow « Contrat de l'API » compare la description de la PR à celle de la branche cible avec [oasdiff](https://github.com/oasdiff/oasdiff). La liste des changements s'affiche dans le résumé du job « Ruptures de contrat ».
+
+Une rupture fait échouer ce contrôle tant qu'elle n'est pas marquée. Sont des ruptures, par exemple : une route supprimée, un champ obligatoire ajouté à une requête, un champ retiré d'une réponse, un type changé. Pour la marquer :
+
+- ajouter `!` au titre de la PR, par exemple `feat(chasse)!: renommer le champ du catalogue LOOT-xxx` (le contrôle se relance dès que le titre change) ;
+- ou ajouter un pied de page `BREAKING CHANGE: ce qui casse` dans un commit, après une ligne vide, et le garder dans le message du squash.
+
+Si la rupture n'est pas voulue, rétablir le contrat plutôt que la marquer. Ajouter une route ou un champ facultatif ne demande aucune marque.
+
+Pour faire la comparaison en local (Docker doit tourner) :
+
+```
+bash scripts/export-openapi.sh target/contract/head.json
+bash scripts/export-openapi.sh target/contract/base.json origin/develop
+PR_TITLE="feat: mon titre LOOT-xxx" BASE_SHA=$(git merge-base origin/develop HEAD) HEAD_SHA=HEAD \
+  bash scripts/check-contract.sh target/contract/base.json target/contract/head.json
+```
+
 ## Lancer les tests
 
 ```
@@ -93,7 +115,7 @@ Pour essayer une route protégée, appeler `POST /api/auth/login`, copier `acces
 
 Docker doit tourner : les tests d'intégration démarrent leur propre PostgreSQL avec Testcontainers, ils n'utilisent pas la base de Docker Compose.
 
-La même commande tourne dans la CI GitHub Actions sur chaque pull request vers `main`.
+La même commande tourne dans la CI GitHub Actions sur chaque pull request vers `develop` et `main`.
 
 ## Format des erreurs
 

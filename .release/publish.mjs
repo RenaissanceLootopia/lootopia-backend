@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import semanticRelease from 'semantic-release'
@@ -10,6 +10,8 @@ const require = createRequire(import.meta.url)
 const changelog = 'CHANGELOG.md'
 const baseline = 'v0.1.0'
 const production = process.env.FIRST_PRODUCTION === 'true'
+// Description OpenAPI produite par le job verify (ADR-010).
+const openapi = process.env.OPENAPI_SPEC
 
 function git(...args) {
   return execFileSync('git', args, { encoding: 'utf8' }).trim()
@@ -21,7 +23,16 @@ function latestTag(commit) {
     .find((tag) => /^v\d+\.\d+\.\d+$/.test(tag))
 }
 
-function publish(tag) {
+// La description ne décrit que la révision vérifiée : on la joint à sa release, ou à celle de son
+// commit de version, jamais à une release plus ancienne reprise après un échec.
+function assetsFor(tag, verified) {
+  if (!openapi || !existsSync(openapi)) return []
+  const tagged = git('rev-parse', `${tag}^{commit}`)
+  const describesVerified = tagged === verified || git('rev-parse', `${tagged}^`) === verified
+  return describesVerified ? [openapi] : []
+}
+
+function publish(tag, assets = []) {
   try {
     execFileSync('gh', ['release', 'view', tag], { stdio: 'ignore' })
     return
@@ -36,7 +47,7 @@ function publish(tag) {
   const notes = section.slice(version.length).trim()
   execFileSync(
     'gh',
-    ['release', 'create', tag, '--verify-tag', '--title', tag, '--notes-file', '-'],
+    ['release', 'create', tag, ...assets, '--verify-tag', '--title', tag, '--notes-file', '-'],
     { input: notes, stdio: ['pipe', 'inherit', 'inherit'] },
   )
 }
@@ -45,9 +56,9 @@ async function release() {
   git('fetch', 'origin', '+refs/heads/main:refs/remotes/origin/main', '--tags')
   const remoteMain = git('rev-parse', 'origin/main')
   const tag = latestTag(remoteMain)
-  if (tag) publish(tag)
-
   const head = git('rev-parse', 'HEAD')
+  if (tag) publish(tag, assetsFor(tag, head))
+
   if (head !== remoteMain) {
     if (production && (tag !== 'v1.0.0' || git('rev-parse', 'v1.0.0^') !== head)) {
       throw new Error('main a changé. Relancer depuis sa dernière révision.')
@@ -107,7 +118,7 @@ async function release() {
   const newTag = `v${version}`
   git('tag', newTag)
   git('push', '--atomic', 'origin', 'HEAD:refs/heads/main', `refs/tags/${newTag}`)
-  publish(newTag)
+  publish(newTag, assetsFor(newTag, head))
 }
 
 await release()

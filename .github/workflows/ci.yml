@@ -93,9 +93,12 @@ jobs:
       group: publication-main
       cancel-in-progress: false
     steps:
+      # Le ruleset de main ne laisse pousser directement que les clés de déploiement (ADR-011) :
+      # le commit et le tag de version partent avec celle-ci, pas avec le jeton d'Actions.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24

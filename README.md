@@ -114,7 +114,7 @@ PR_TITLE="feat: mon titre LOOT-xxx" BASE_SHA=$(git merge-base origin/develop HEA
 
 ## Règles de fusion
 
-Le dépôt est public et ses branches `main` et `develop` sont protégées par des rulesets GitHub ([ADR-011](docs/adr/0011-depots-publics-et-fusion-bloquee.md)) : fusion uniquement par pull request, contrôles « Build et tests », « Validation des commits et du titre » et « Ruptures de contrat » obligatoires et verts, ni force push ni suppression. Sur `main`, seul GitHub Actions peut pousser directement, pour le commit et le tag de version. Après une livraison, `main` revient dans `develop` par une pull request, fusionnée par un commit de fusion.
+Le dépôt est public et ses branches `main` et `develop` sont protégées par des rulesets GitHub ([ADR-011](docs/adr/0011-depots-publics-et-fusion-bloquee.md)) : fusion uniquement par pull request, contrôles « Build et tests », « Validation des commits et du titre » et « Ruptures de contrat » obligatoires et verts, ni force push ni suppression. Sur `main`, seule la clé de déploiement du dépôt peut pousser directement : le job « Publier la version » l'utilise (secret `RELEASE_DEPLOY_KEY`) pour le commit et le tag de version. N'ajoutez pas d'autre clé de déploiement. Après une livraison, `main` revient dans `develop` par une pull request, fusionnée par un commit de fusion.
 
 Les rulesets sont décrits dans `.github/rulesets/`. Après une modification (job obligatoire renommé ou ajouté, par exemple), un administrateur de l'organisation les applique :
 

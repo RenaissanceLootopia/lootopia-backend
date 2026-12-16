@@ -26,6 +26,9 @@ public class HuntService {
     static final String BADGE_FROZEN = "Le libellé du badge ne peut plus être modifié après la publication.";
     static final String DESCRIPTION_REQUIRED = "Une chasse publiée doit garder une description.";
 
+    // Les étapes arrivent avec EF-013 : pour l'instant une chasse n'en a aucune.
+    private static final int NO_STEPS = 0;
+
     private final HuntRepository huntRepository;
     private final AuditService auditService;
 
@@ -43,6 +46,15 @@ public class HuntService {
         // RG-17 : l'identifiant de la chasse suffit, ni titre ni autre saisie de l'Organisateur.
         auditService.record(AuditEventType.HUNT_CREATED, organizerId, "huntId=" + hunt.getId());
         return toResponse(hunt);
+    }
+
+    /** Chasses de l'Organisateur connecté, les plus récemment modifiées d'abord (EF-010, RG-04). */
+    @Transactional(readOnly = true)
+    public List<OrganizerHuntSummary> list(UUID organizerId) {
+        return huntRepository.findByOwnerIdOrderByUpdatedAtDesc(organizerId).stream()
+                .map(hunt -> OrganizerHuntSummary.from(hunt, NO_STEPS,
+                        PublicationRequirements.missing(hunt, NO_STEPS)))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -84,7 +96,6 @@ public class HuntService {
     }
 
     private static OrganizerHuntResponse toResponse(Hunt hunt) {
-        // Les étapes arrivent avec EF-013 : pour l'instant une chasse n'en a aucune.
         List<OrganizerStepResponse> steps = List.of();
         return OrganizerHuntResponse.from(hunt, steps, PublicationRequirements.missing(hunt, steps.size()));
     }

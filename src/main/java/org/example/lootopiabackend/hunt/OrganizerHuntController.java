@@ -1,6 +1,7 @@
 package org.example.lootopiabackend.hunt;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,6 +29,15 @@ public class OrganizerHuntController {
 
     public OrganizerHuntController(HuntService huntService) {
         this.huntService = huntService;
+    }
+
+    @Operation(summary = "Lister ses chasses avec leur statut",
+            description = "Uniquement les chasses de l'Organisateur connecté, les plus récemment modifiées d'abord.")
+    @ApiResponse(responseCode = "200", description = "Liste des chasses, éventuellement vide")
+    @ApiResponse(responseCode = "403", description = "Le compte n'est pas Organisateur")
+    @GetMapping
+    public List<OrganizerHuntSummary> list() {
+        return huntService.list(CurrentUser.idOrNull());
     }
 
     @Operation(summary = "Créer une chasse en brouillon")

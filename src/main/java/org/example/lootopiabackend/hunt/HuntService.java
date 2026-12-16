@@ -29,6 +29,9 @@ public class HuntService {
     static final String CLOSED = "Une chasse clôturée ne peut plus être modifiée.";
     static final String BADGE_FROZEN = "Le libellé du badge ne peut plus être modifié après la publication.";
     static final String DESCRIPTION_REQUIRED = "Une chasse publiée doit garder une description.";
+    static final String ALREADY_PUBLISHED = "Cette chasse est déjà publiée.";
+    static final String CLOSED_NOT_PUBLISHABLE = "Une chasse clôturée ne peut pas être publiée.";
+    static final String INCOMPLETE = "La chasse ne peut pas être publiée : complétez les points manquants.";
 
     private final HuntRepository huntRepository;
     private final HuntStepRepository stepRepository;
@@ -92,6 +95,32 @@ public class HuntService {
         hunt.update(request.title(), request.description(), request.location(), request.badgeLabel(), now());
         huntRepository.saveAndFlush(hunt);
         return toResponse(hunt);
+    }
+
+    /**
+     * Publie une chasse en brouillon (EF-016, UC-05). Refusée en 409 si elle est déjà publiée ou clôturée, ou si
+     * elle est incomplète (RG-05) : la réponse porte alors la propriété "missing", au même format que la lecture.
+     */
+    @Transactional
+    public OrganizerHuntResponse publish(UUID organizerId, UUID huntId) {
+        // Verrou : une modification d'étape simultanée ne peut pas rendre incomplète une chasse en cours de publication.
+        Hunt hunt = findOwnedForUpdate(organizerId, huntId);
+        if (hunt.getStatus() == HuntStatus.PUBLIEE) {
+            throw new ApiException(ApiErrorType.CONFLICT, ALREADY_PUBLISHED);
+        }
+        if (hunt.getStatus() == HuntStatus.CLOTUREE) {
+            throw new ApiException(ApiErrorType.CONFLICT, CLOSED_NOT_PUBLISHABLE);
+        }
+        List<HuntStep> steps = stepRepository.findByHuntIdOrderByPosition(huntId);
+        List<MissingItem> missing = PublicationRequirements.missing(hunt, steps);
+        if (!missing.isEmpty()) {
+            throw new ApiException(ApiErrorType.CONFLICT, INCOMPLETE).withProperty("missing", missing);
+        }
+        hunt.publish(now());
+        huntRepository.saveAndFlush(hunt);
+        // RG-17 : comme pour HUNT_CREATED, seul l'identifiant de la chasse est noté.
+        auditService.record(AuditEventType.HUNT_PUBLISHED, organizerId, "huntId=" + hunt.getId());
+        return toResponse(hunt, steps);
     }
 
     /** RG-04 : chasse inexistante 404, chasse d'un autre Organisateur 403 (journalisé par le gestionnaire d'erreurs). */

@@ -74,6 +74,13 @@ public class Hunt {
         this.updatedAt = now;
     }
 
+    /** UC-05 : la chasse passe en publiée. Les contrôles (statut, RG-05) sont faits par le service. */
+    void publish(Instant now) {
+        this.status = HuntStatus.PUBLIEE;
+        this.publishedAt = now;
+        this.updatedAt = now;
+    }
+
     boolean isOwnedBy(UUID userId) {
         return ownerId != null && ownerId.equals(userId);
     }

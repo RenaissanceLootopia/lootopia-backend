@@ -404,7 +404,7 @@ class OrganizerHuntIntegrationTest {
                 .get("id").asString();
     }
 
-    /** La publication arrive avec EF-016 : on passe la chasse au statut publiée directement en base. */
+    /** Raccourci : la chasse passe au statut publiée directement en base, sans créer ses étapes. */
     private String createPublished() throws Exception {
         String id = createDraft();
         jdbcTemplate.update("""

@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** Créer, lire et modifier une chasse en brouillon (EF-011, EF-012, RG-04, RG-05, RG-17, RG-20, RG-26). */
+/** Lister, créer, lire et modifier ses chasses (EF-010, EF-011, EF-012, RG-04, RG-05, RG-17, RG-20, RG-26). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
@@ -311,6 +311,94 @@ class OrganizerHuntIntegrationTest {
                 .andExpect(jsonPath("$.detail").value(HuntService.CLOSED));
     }
 
+    @Test
+    void organizerWithoutHuntGetsEmptyList() throws Exception {
+        mockMvc.perform(get(HUNTS).with(organizer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void rg04OrganizerListsOnlyOwnHunts() throws Exception {
+        String mine = createDraft();
+        create(otherOrganizer(), body("Chasse de l'autre", null, null, "Badge")).andExpect(status().isCreated());
+
+        mockMvc.perform(get(HUNTS).with(organizer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(mine));
+        mockMvc.perform(get(HUNTS).with(otherOrganizer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].title").value("Chasse de l'autre"));
+    }
+
+    @Test
+    void listGivesSummaryWithStatusAndStepCount() throws Exception {
+        String id = json(create(organizer(), body("Titre", null, "Nantes", "Badge"))).get("id").asString();
+
+        mockMvc.perform(get(HUNTS).with(organizer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(id))
+                .andExpect(jsonPath("$[0].title").value("Titre"))
+                .andExpect(jsonPath("$[0].location").value("Nantes"))
+                .andExpect(jsonPath("$[0].status").value("BROUILLON"))
+                .andExpect(jsonPath("$[0].stepCount").value(0))
+                .andExpect(jsonPath("$[0].updatedAt").exists())
+                .andExpect(jsonPath("$[0].publishedAt").doesNotExist())
+                .andExpect(jsonPath("$[0].closedAt").doesNotExist())
+                // RG-05 : la mention « À compléter » de E-08 vient des manques
+                .andExpect(jsonPath("$[0].missing[0].code").value("DESCRIPTION_MISSING"))
+                .andExpect(jsonPath("$[0].missing[1].code").value("NOT_ENOUGH_STEPS"))
+                // Un résumé : ni description, ni badge, ni étapes, donc jamais de réponse attendue
+                .andExpect(jsonPath("$[0].description").doesNotExist())
+                .andExpect(jsonPath("$[0].badgeLabel").doesNotExist())
+                .andExpect(jsonPath("$[0].steps").doesNotExist());
+    }
+
+    @Test
+    void listShowsEveryStatusMostRecentlyUpdatedFirst() throws Exception {
+        String draft = createDraft();
+        String published = createPublished();
+        String closed = createPublished();
+        jdbcTemplate.update("update hunt set status = 'CLOTUREE', closed_at = now() where id = ?::uuid", closed);
+        setUpdatedAt(published, "2026-12-01T10:00:00Z");
+        setUpdatedAt(closed, "2026-12-10T10:00:00Z");
+        setUpdatedAt(draft, "2026-12-05T10:00:00Z");
+
+        mockMvc.perform(get(HUNTS).with(organizer()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(3)))
+                .andExpect(jsonPath("$[0].id").value(closed))
+                .andExpect(jsonPath("$[0].status").value("CLOTUREE"))
+                .andExpect(jsonPath("$[0].closedAt").exists())
+                .andExpect(jsonPath("$[0].missing", hasSize(0)))
+                .andExpect(jsonPath("$[1].id").value(draft))
+                .andExpect(jsonPath("$[1].status").value("BROUILLON"))
+                .andExpect(jsonPath("$[2].id").value(published))
+                .andExpect(jsonPath("$[2].status").value("PUBLIEE"))
+                .andExpect(jsonPath("$[2].publishedAt").exists())
+                .andExpect(jsonPath("$[2].missing", hasSize(0)));
+    }
+
+    @Test
+    void rg04PlayerCannotListHuntsAndAccessDeniedIsRecorded() throws Exception {
+        createDraft();
+
+        mockMvc.perform(get(HUNTS).with(player()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.type").value("/errors/forbidden"));
+
+        assertThat(count("select count(*) from audit_event where type = 'ACCESS_DENIED' and user_id = '"
+                + playerId + "' and detail = 'GET /api/organizer/hunts'")).isEqualTo(1);
+    }
+
+    @Test
+    void listWithoutTokenGivesUnauthorized() throws Exception {
+        mockMvc.perform(get(HUNTS))
+                .andExpect(status().isUnauthorized());
+    }
+
     private String createDraft() throws Exception {
         return json(create(organizer(), body("Titre", null, null, "Badge")).andExpect(status().isCreated()))
                 .get("id").asString();
@@ -323,6 +411,11 @@ class OrganizerHuntIntegrationTest {
                 update hunt set status = 'PUBLIEE', description = 'Description', published_at = now()
                 where id = ?::uuid""", id);
         return id;
+    }
+
+    private void setUpdatedAt(String id, String instant) {
+        jdbcTemplate.update("update hunt set updated_at = ? where id = ?::uuid",
+                Timestamp.from(Instant.parse(instant)), id);
     }
 
     private ResultActions create(RequestPostProcessor user, String body) throws Exception {

@@ -17,5 +17,6 @@ Une décision ne se modifie pas après coup : si on change d'avis, on écrit un 
 | [ADR-009](0009-documentation-openapi.md) | Documentation interactive de l'API avec springdoc-openapi | Accepté |
 | [ADR-010](0010-controle-du-contrat-openapi.md) | Publication du contrat OpenAPI et contrôle des ruptures en CI | Accepté |
 | [ADR-011](0011-depots-publics-et-fusion-bloquee.md) | Dépôts publics et fusion bloquée quand la CI échoue | Accepté |
+| [ADR-012](0012-ci-commune.md) | Contrôles de CI communs dans le dépôt lootopia-ci | Accepté |
 
 Modèle pour un nouvel ADR : copier un fichier existant et garder les sections Contexte, Décision, Conséquences.

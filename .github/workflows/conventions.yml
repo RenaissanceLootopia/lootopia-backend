@@ -17,18 +17,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Vérifier le validateur
-        run: bash scripts/test-conventions.sh
-      - name: Vérifier la pull request
-        env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          BASE_REF: ${{ github.base_ref }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: bash scripts/check-conventions.sh "$BASE_SHA" "$HEAD_SHA"
-      - uses: actions/setup-node@v4
+      # Validateur commun aux deux dépôts, dans une version figée (ADR-012).
+      - uses: RenaissanceLootopia/lootopia-ci/conventions@v1.0.0
         with:
-          node-version: 24
-      - run: npm ci --prefix .release --ignore-scripts
-      - name: Vérifier les règles de version
-        run: node --test .release/policy.check.mjs
+          pr-title: ${{ github.event.pull_request.title }}
+          base-sha: ${{ github.event.pull_request.base.sha }}
+          head-sha: ${{ github.event.pull_request.head.sha }}

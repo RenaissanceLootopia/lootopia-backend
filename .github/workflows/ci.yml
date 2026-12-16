@@ -56,6 +56,32 @@ jobs:
           path: target/tracabilite
           if-no-files-found: error
 
+  develop-contract:
+    name: Publier le contrat de develop
+    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: contrat-develop
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: openapi
+          path: ${{ runner.temp }}/openapi
+      # Pré-release contrat-develop, lisible sans compte GitHub par npm run api:sync du front (ADR-011).
+      - name: Mettre à jour la pré-release contrat-develop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: bash scripts/publish-develop-contract.sh "$RUNNER_TEMP/openapi/openapi.json"
+
   release:
     name: Publier la version
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

@@ -21,7 +21,10 @@ jobs:
     name: Build et tests
     runs-on: ubuntu-latest
     steps:
+      # Tout l'historique, pour comparer la PR à sa branche cible dans le résumé de couverture.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
@@ -55,6 +58,24 @@ jobs:
           name: tracabilite
           path: target/tracabilite
           if-no-files-found: error
+
+      # Couverture JaCoCo écrite par verify : résumé du job (projet et fichiers modifiés) et rapport HTML en artefact (LOOT-375).
+      - name: Résumé de couverture
+        if: ${{ !cancelled() && hashFiles('target/site/jacoco/jacoco.xml') != '' }}
+        uses: RenaissanceLootopia/lootopia-ci/coverage@v1.1.0
+        with:
+          format: jacoco
+          report: target/site/jacoco/jacoco.xml
+          title: Couverture des tests, backend
+          base-sha: ${{ github.event.pull_request.base.sha }}
+          head-sha: ${{ github.event.pull_request.head.sha }}
+
+      - name: Publier le rapport de couverture
+        if: ${{ !cancelled() && hashFiles('target/site/jacoco/index.html') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: couverture
+          path: target/site/jacoco
 
   develop-contract:
     name: Publier le contrat de develop

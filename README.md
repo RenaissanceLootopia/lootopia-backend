@@ -107,6 +107,24 @@ PR_TITLE="feat: mon titre LOOT-xxx" BASE_SHA=$(git merge-base origin/develop HEA
   bash scripts/check-contract.sh target/contract/base.json target/contract/head.json
 ```
 
+## Matrice de traçabilité
+
+Chaque test qui vérifie une exigence du cahier des charges la cite, dans la Javadoc de la classe (l'exigence vaut alors pour toute la classe), dans celle de la méthode, dans un commentaire à l'intérieur du test ou dans un nom de cas paramétré. Format attendu : `EF-001`, `RG-01`, `ENF-001` (trois chiffres pour EF et ENF, deux pour RG). Les cas fournis par une `@MethodSource` comptent pour le test qui l'utilise.
+
+```
+node scripts/traceability.mjs scan --repo backend src/test
+```
+
+affiche la matrice exigence, fichier, test. En CI, l'étape « Matrice de traçabilité » du job « Build et tests » la met dans le résumé du job et dans l'artefact `tracabilite` (Markdown et JSON), et signale par une annotation chaque identifiant mal formé (`RG5`, `RG-5`, `EF-01`) sans faire échouer la CI. Le script est le même dans les deux dépôts : une modification se fait dans les deux.
+
+La page Confluence « Traçabilité des exigences » regroupe le backend et le frontend. Elle se régénère à chaque livraison, ou quand on veut la rafraîchir :
+
+```
+bash scripts/traceability-page.sh main      # ou develop, par défaut
+```
+
+Le script prend la matrice de la dernière CI réussie des deux dépôts sur la branche (CLI `gh` nécessaire) et écrit `target/tracabilite-page/page.md`, à recopier dans la page. Si `02-cahier-des-charges.md` est présent en local, la page donne aussi le libellé court de chaque exigence et la liste de celles qu'aucun test ne cite ; le cahier lui-même ne quitte pas le poste.
+
 ## Lancer les tests
 
 ```

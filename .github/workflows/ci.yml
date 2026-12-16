@@ -41,6 +41,21 @@ jobs:
           path: target/openapi.json
           if-no-files-found: error
 
+      # Matrice des exigences (EF, RG, ENF) citées dans les tests, dans le résumé du job et en artefact (LOOT-372).
+      - name: Matrice de traçabilité
+        if: ${{ !cancelled() }}
+        run: |
+          node --test scripts/traceability.check.mjs
+          node scripts/traceability.mjs scan --repo backend --out target/tracabilite src/test
+
+      - name: Publier la matrice de traçabilité
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tracabilite
+          path: target/tracabilite
+          if-no-files-found: error
+
   release:
     name: Publier la version
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

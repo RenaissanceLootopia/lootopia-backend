@@ -2,6 +2,11 @@ package org.example.lootopiabackend.common.error;
 
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletRequest;
+
+import org.example.lootopiabackend.audit.AuditEventType;
+import org.example.lootopiabackend.audit.AuditService;
+import org.example.lootopiabackend.common.security.CurrentUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -27,9 +32,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    private final AuditService auditService;
+
+    public GlobalExceptionHandler(AuditService auditService) {
+        this.auditService = auditService;
+    }
+
     @ExceptionHandler(ApiException.class)
-    public ResponseEntity<ProblemDetail> handleApiException(ApiException ex) {
-        return problem(ex.getErrorType(), ex.getMessage());
+    public ResponseEntity<ProblemDetail> handleApiException(ApiException ex, HttpServletRequest request) {
+        if (ex.getErrorType() == ApiErrorType.FORBIDDEN) {
+            // 403 de propriété levés par les services (ressource d'un autre utilisateur).
+            recordAccessDenied(request);
+        }
+        ResponseEntity<ProblemDetail> response = problem(ex.getErrorType(), ex.getMessage());
+        ex.getProperties().forEach(response.getBody()::setProperty);
+        return response;
     }
 
     @ExceptionHandler(AuthenticationException.class)
@@ -38,7 +55,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex) {
+    public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        // Couvre @PreAuthorize et, via ProblemDetailSecurityHandler, les refus des filtres de Spring Security.
+        recordAccessDenied(request);
         return problem(ApiErrorType.FORBIDDEN, ApiErrorType.FORBIDDEN.defaultDetail());
     }
 
@@ -78,6 +97,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             applyType(problem, errorType, errorType.defaultDetail());
         }
         return super.handleExceptionInternal(ex, body, headers, statusCode, request);
+    }
+
+    /** RG-17 : seuls la méthode et le chemin sont notés, jamais les paramètres ni le corps de la requête. */
+    private void recordAccessDenied(HttpServletRequest request) {
+        auditService.record(AuditEventType.ACCESS_DENIED, CurrentUser.idOrNull(),
+                request.getMethod() + " " + request.getRequestURI());
     }
 
     private static ResponseEntity<ProblemDetail> problem(ApiErrorType errorType, String detail) {

@@ -2,9 +2,19 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   push:
-    branches: [main]
+    branches: [main, develop]
+
+  workflow_dispatch:
+    inputs:
+      first-production:
+        description: Publier la première version de production (1.0.0)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   verify:
@@ -22,3 +32,84 @@ jobs:
       # Les tests d'intégration démarrent PostgreSQL avec Testcontainers, Docker est déjà présent sur ubuntu-latest.
       - name: Build et tests
         run: ./mvnw -B verify
+
+      # Écrite par OpenApiSpecExportTest, jointe ensuite à la release (ADR-010).
+      - name: Publier la description OpenAPI
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi
+          path: target/openapi.json
+          if-no-files-found: error
+
+      # Matrice des exigences (EF, RG, ENF) citées dans les tests, dans le résumé du job et en artefact (LOOT-372).
+      - name: Matrice de traçabilité
+        if: ${{ !cancelled() }}
+        run: |
+          node --test scripts/traceability.check.mjs
+          node scripts/traceability.mjs scan --repo backend --out target/tracabilite src/test
+
+      - name: Publier la matrice de traçabilité
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tracabilite
+          path: target/tracabilite
+          if-no-files-found: error
+
+  develop-contract:
+    name: Publier le contrat de develop
+    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: contrat-develop
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: openapi
+          path: ${{ runner.temp }}/openapi
+      # Pré-release contrat-develop, lisible sans compte GitHub par npm run api:sync du front (ADR-011).
+      - name: Mettre à jour la pré-release contrat-develop
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: bash scripts/publish-develop-contract.sh "$RUNNER_TEMP/openapi/openapi.json"
+
+  release:
+    name: Publier la version
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publication-main
+      cancel-in-progress: false
+    steps:
+      # Le ruleset de main ne laisse pousser directement que les clés de déploiement (ADR-011) :
+      # le commit et le tag de version partent avec celle-ci, pas avec le jeton d'Actions.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix .release --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: openapi
+          path: ${{ runner.temp }}/openapi
+      - name: Publier sur GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIRST_PRODUCTION: ${{ inputs.first-production }}
+          OPENAPI_SPEC: ${{ runner.temp }}/openapi/openapi.json
+        run: node .release/publish.mjs

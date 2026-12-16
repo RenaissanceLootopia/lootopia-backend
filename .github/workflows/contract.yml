@@ -1,0 +1,51 @@
+name: Contrat de l'API
+
+# Compare la description OpenAPI de la PR à celle de la branche cible (ADR-010). Relancé quand le titre
+# change, pour qu'une PR passe dès qu'on y ajoute « ! ». Il tourne aussi quand seule la description de la
+# PR change : un job sauté compterait comme réussi pour la règle de fusion et masquerait un échec (ADR-011).
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contrat-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    name: Ruptures de contrat
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Vérifier le contrôle
+        run: bash scripts/test-contract.sh
+
+      - name: Décrire l'API de la pull request
+        run: bash scripts/export-openapi.sh target/contract/head.json
+
+      - name: Décrire l'API de la branche cible
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/export-openapi.sh target/contract/base.json "$BASE_SHA"
+
+      - name: Comparer les contrats
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_REF: ${{ github.base_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/check-contract.sh target/contract/base.json target/contract/head.json

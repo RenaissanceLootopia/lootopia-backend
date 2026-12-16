@@ -69,6 +69,11 @@ public class Hunt {
         this.updatedAt = now;
     }
 
+    /** Une modification des étapes compte comme une modification de la chasse (tri de la liste, EF-010). */
+    void touch(Instant now) {
+        this.updatedAt = now;
+    }
+
     boolean isOwnedBy(UUID userId) {
         return ownerId != null && ownerId.equals(userId);
     }

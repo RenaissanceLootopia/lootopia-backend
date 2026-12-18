@@ -44,6 +44,25 @@ Pour l'arrêter : `docker compose down` (ajouter `-v` pour effacer aussi les don
 
 L'API écoute sur http://localhost:8080. Au démarrage, Flyway applique les migrations de `src/main/resources/db/migration`. Le schéma n'est jamais modifié par Hibernate : toute évolution passe par un nouveau fichier de migration (`V2__description.sql`, etc.), et on ne modifie jamais une migration déjà fusionnée.
 
+## Migrations Flyway figées
+
+Flyway enregistre en base le checksum de chaque migration appliquée et refuse de démarrer si un fichier a changé depuis. Une migration déjà fusionnée ne se modifie donc plus, ne se renomme plus et ne se supprime plus : la moindre retouche casserait toutes les bases existantes, dont la recette. Pour corriger ou annuler une migration, écrire une nouvelle migration avec le numéro libre suivant.
+
+La CI le vérifie avec `scripts/check-migrations.sh`, à l'étape « Migrations Flyway » du job « Build et tests » :
+
+- sur une pull request, elle échoue si un fichier `V*.sql` présent sur la branche cible est modifié, renommé ou supprimé, avec un message qui nomme le fichier. Une migration ajoutée par la PR elle-même peut encore changer tant que la PR n'est pas fusionnée ;
+- sur une pull request et à chaque push, elle échoue si deux migrations ont le même numéro de version au sens de Flyway (`V2`, `V02`, `V2.0` et `V2_0` sont le même numéro).
+
+Deux PR ouvertes en même temps peuvent créer le même numéro sans le voir, car leurs contrôles ne se relancent pas quand `develop` avance. Après chaque fusion sur `develop`, le job « Migrations des PR ouvertes » compare donc les migrations de chaque PR ouverte vers `develop` à celles de `develop`, et commente la PR qui réutilise un numéro déjà pris. Relancer ses contrôles ou y pousser un commit fait aussi échouer l'étape « Migrations Flyway ».
+
+En local :
+
+```bash
+bash scripts/check-migrations.sh changes develop   # migrations de develop touchées par la branche courante
+bash scripts/check-migrations.sh duplicates        # numéros en double dans la branche courante
+bash scripts/test-migrations.sh                    # tests du contrôle
+```
+
 ## Charger le jeu de démonstration
 
 Pour tester les écrans ou préparer une démonstration sans tout ressaisir, une commande crée deux comptes et des chasses prêtes à l'emploi (EF-033, CR-10). La base doit tourner (`docker compose up -d`) :

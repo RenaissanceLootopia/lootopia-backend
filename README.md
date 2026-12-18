@@ -162,6 +162,22 @@ La même commande tourne dans la CI GitHub Actions sur chaque pull request vers 
 
 Dans la CI, le job « Build et tests » écrit dans son résumé la couverture du projet (lignes et branches) et, sur une pull request, celle des fichiers Java modifiés, avec l'action `coverage` de lootopia-ci. Le rapport HTML complet est dans l'artefact `couverture` du workflow. Aucun seuil ne fait échouer la CI pour l'instant (ENF-014).
 
+### Tests de mutation
+
+La couverture dit quelles lignes les tests exécutent, pas s'ils détectent une erreur. PIT (pitest) le vérifie : il modifie le code compilé des règles métier (condition inversée, limite décalée, appel supprimé, valeur de retour changée) et relance les tests. Un mutant est « tué » si au moins un test échoue, « survivant » sinon. Le score de mutation est la part de mutants tués.
+
+```bash
+./mvnw test-compile pitest:mutationCoverage
+```
+
+Docker doit tourner (les tests d'intégration démarrent PostgreSQL). Comptez une dizaine de minutes. Le rapport est écrit dans `target/pit-reports` : `index.html` à ouvrir dans un navigateur, `mutations.xml` pour les outils. `node scripts/mutation-summary.mjs` en donne le résumé en Markdown.
+
+Le périmètre est limité aux classes de règles métier, listées dans le `pom.xml` : `PublicationRequirements`, `HuntService`, `HuntStepService`, `LoginService` et `TokenService`. Pour viser une seule classe ou un seul test : `-DtargetClasses=org.example.lootopiabackend.hunt.PublicationRequirements -DtargetTests=org.example.lootopiabackend.hunt.PublicationRequirementsTest`.
+
+Sous Windows, PIT ne trouve pas les classes de test quand le chemin du dépôt contient un caractère accentué (par exemple « Projet d'étude ») : tous les mutants sortent alors « sans couverture ». Lancer la commande depuis une copie du dépôt dans un dossier sans accent.
+
+Dans la CI, le workflow « Tests de mutation » lance la même commande à la demande (onglet Actions, « Run workflow ») et chaque lundi sur `develop`. Il écrit le score par classe et la liste des mutants survivants dans le résumé du job, et publie le rapport HTML dans l'artefact `mutation`. Il ne tourne pas sur les pull requests à cause de sa durée, et aucun seuil ne le fait échouer.
+
 ## Format des erreurs
 
 Toutes les erreurs sont renvoyées en `application/problem+json` (RFC 9457), voir [ADR-003](docs/adr/0003-format-des-erreurs.md). Pour signaler une erreur métier depuis un service :

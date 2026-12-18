@@ -1,0 +1,48 @@
+name: Tests de mutation
+
+# PIT modifie les classes de règles métier et vérifie qu'un test échoue pour chaque mutation (LOOT-376).
+# Trop long pour chaque pull request (les tests d'intégration démarrent PostgreSQL) : lancé à la demande
+# depuis l'onglet Actions et chaque lundi à 6 h UTC sur develop. Aucun seuil ne fait échouer le job.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    name: Tests de mutation
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # Le déclenchement planifié part de la branche par défaut (main) : on vise develop explicitement.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Lancer PIT
+        run: ./mvnw -B test-compile pitest:mutationCoverage
+
+      - name: Score de mutation
+        if: ${{ !cancelled() && hashFiles('target/pit-reports/mutations.xml') != '' }}
+        run: node scripts/mutation-summary.mjs target/pit-reports/mutations.xml >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier le rapport de mutation
+        if: ${{ !cancelled() && hashFiles('target/pit-reports/index.html') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation
+          path: target/pit-reports

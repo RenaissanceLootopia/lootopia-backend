@@ -30,6 +30,8 @@
         <java.version>21</java.version>
         <springdoc.version>3.3.0</springdoc.version>
         <jacoco.version>0.8.14</jacoco.version>
+        <pitest.version>1.31.0</pitest.version>
+        <pitest-junit5.version>1.2.3</pitest-junit5.version>
     </properties>
     <dependencies>
         <dependency>
@@ -138,6 +140,48 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <!--
+                Tests de mutation (LOOT-376) : ./mvnw test-compile pitest:mutationCoverage
+                Rapport dans target/pit-reports. Jamais lancé par verify : trop long, workflow « Tests de mutation ».
+                Périmètre limité aux classes de règles métier, les tests d'intégration démarrant PostgreSQL.
+            -->
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>${pitest.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-junit5-plugin</artifactId>
+                        <version>${pitest-junit5.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <targetClasses>
+                        <param>org.example.lootopiabackend.hunt.PublicationRequirements</param>
+                        <param>org.example.lootopiabackend.hunt.HuntService</param>
+                        <param>org.example.lootopiabackend.hunt.HuntStepService</param>
+                        <param>org.example.lootopiabackend.auth.LoginService</param>
+                        <param>org.example.lootopiabackend.auth.TokenService</param>
+                    </targetClasses>
+                    <targetTests>
+                        <param>org.example.lootopiabackend.*</param>
+                    </targetTests>
+                    <!-- Le contrat OpenAPI et la documentation ne vérifient aucune règle métier. -->
+                    <excludedTestClasses>
+                        <param>org.example.lootopiabackend.common.openapi.*</param>
+                    </excludedTestClasses>
+                    <outputFormats>
+                        <param>HTML</param>
+                        <param>XML</param>
+                    </outputFormats>
+                    <timestampedReports>false</timestampedReports>
+                    <!-- Sans l'agent JaCoCo que prepare-agent met dans argLine : PIT mesure sa propre couverture. -->
+                    <argLine>-Xmx1g</argLine>
+                    <!-- Un démarrage de contexte Spring et de PostgreSQL prend plusieurs secondes. -->
+                    <timeoutConstant>20000</timeoutConstant>
+                </configuration>
             </plugin>
         </plugins>
     </build>

@@ -32,6 +32,18 @@ jobs:
           java-version: "21"
           cache: maven
 
+      # Une migration fusionnée ne change plus, sinon Flyway refuse de démarrer sur une base existante (LOOT-377).
+      # Sur une PR, HEAD est le commit de fusion préparé par GitHub : son premier parent est la branche cible.
+      - name: Migrations Flyway
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          bash scripts/test-migrations.sh
+          bash scripts/check-migrations.sh duplicates
+          if [[ $EVENT == pull_request ]]; then
+            bash scripts/check-migrations.sh changes HEAD^1
+          fi
+
       # Les tests d'intégration démarrent PostgreSQL avec Testcontainers, Docker est déjà présent sur ubuntu-latest.
       - name: Build et tests
         run: ./mvnw -B verify
@@ -76,6 +88,25 @@ jobs:
         with:
           name: couverture
           path: target/site/jacoco
+
+  open-pr-migrations:
+    name: Migrations des PR ouvertes
+    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Deux PR ouvertes qui créent le même numéro : dès que l'une est fusionnée, l'autre reçoit un commentaire.
+      - name: Signaler les numéros de version déjà pris
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/check-open-pr-migrations.sh
 
   develop-contract:
     name: Publier le contrat de develop

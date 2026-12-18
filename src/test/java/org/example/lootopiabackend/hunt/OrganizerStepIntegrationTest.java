@@ -373,16 +373,35 @@ class OrganizerStepIntegrationTest {
                 .andExpect(jsonPath("$[?(@.id != '" + huntId + "')].stepCount").value(0));
     }
 
-    @Test
-    void changingStepsUpdatesHuntModificationDate() throws Exception {
-        jdbcTemplate.update("update hunt set updated_at = ? where id = ?::uuid",
-                Timestamp.from(Instant.parse("2026-12-01T10:00:00Z")), huntId);
+    /**
+     * EF-010 : la liste des chasses est triée par date de dernière modification, donc chaque opération sur
+     * les étapes (ajout, modification, suppression, nouvel ordre) avance cette date.
+     */
+    @ParameterizedTest(name = "EF-010 : {0} une étape avance la date de modification de la chasse")
+    @MethodSource("stepOperations")
+    void changingStepsUpdatesHuntModificationDate(String operation) throws Exception {
+        String first = addComplete("Première", "un");
+        String second = addComplete("Deuxième", "deux");
+        Instant before = Instant.parse("2026-12-01T10:00:00Z");
+        jdbcTemplate.update("update hunt set updated_at = ? where id = ?::uuid", Timestamp.from(before), huntId);
 
-        addComplete("Étape", "réponse");
+        switch (operation) {
+            case "ajouter" -> addComplete("Troisième", "trois");
+            case "modifier" -> updateStep(organizer(), huntId, first, step("Nouveau titre", null, null, null))
+                    .andExpect(status().isOk());
+            case "supprimer" -> mockMvc.perform(delete(stepUrl(huntId, first)).with(organizer()))
+                    .andExpect(status().isNoContent());
+            case "réordonner" -> reorder(organizer(), huntId, List.of(second, first)).andExpect(status().isOk());
+            default -> throw new IllegalArgumentException(operation);
+        }
 
         Instant updatedAt = jdbcTemplate.queryForObject("select updated_at from hunt where id = ?::uuid",
                 Timestamp.class, huntId).toInstant();
-        assertThat(updatedAt).isAfter(Instant.parse("2026-12-01T10:00:00Z"));
+        assertThat(updatedAt).isAfter(before);
+    }
+
+    static Stream<String> stepOperations() {
+        return Stream.of("ajouter", "modifier", "supprimer", "réordonner");
     }
 
     private ResultActions readHunt() throws Exception {
